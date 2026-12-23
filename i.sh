@@ -12,7 +12,7 @@ main() {
   code=${1-}
   kim="$HOME/.kim"
   own="$kim/node/node"
-  case "${KIM_LANG-${LC_ALL-${LC_MESSAGES-${LANG-}}}}" in fr*) fr=1 ;; *) fr= ;; esac
+  case "${KIM_LANG-}" in fr*) fr=1 ;; *) fr= ;; esac
   say() { if [ -n "$fr" ]; then printf '  %s\n' "$2"; else printf '  %s\n' "$1"; fi; }
   stop() { say "KIM could not be set up: $1" "KIM n'a pas pu s'installer : $1"; exit 1; }
   sum() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
@@ -32,7 +32,7 @@ main() {
   printf '\n'
   node=$(command -v node 2>/dev/null || true)
   good "$node" || node=$own
-  if ! { good "$node" && [ -f "$kim/app/kim" ] && grep -q '"version": "1.0.0-draft.2.20261223101022"' "$kim/app/current.json" 2>/dev/null; }; then
+  if ! { good "$node" && [ -f "$kim/app/kim" ] && grep -q '"version": "1.0.0-draft.2.20261223103259"' "$kim/app/current.json" 2>/dev/null; }; then
     say 'KIM is being set up. A minute at most.' "KIM s'installe. Une minute au plus."
     mask=$(umask)
     umask 077
@@ -55,7 +55,7 @@ main() {
       node=$own
       good "$node" || stop 'Node.js does not start on this computer (https://nodejs.org)'
     fi
-    whole "https://id18030104.github.io/kim/kim-01f53322acbb.tgz" 01f53322acbb4e5cab1fd1e3abb3d23885d3515f6d813a1d19eacfc8e8e400cd "$new/kim.tgz"
+    whole "https://id18030104.github.io/kim/kim-70058a6fffe5.tgz" 70058a6fffe5f0cf9e4f18ce9e67cee05b53ba72d05ddbbe5a52d87687f31793 "$new/kim.tgz"
     tar -xzf "$new/kim.tgz" -C "$new"
     "$node" "$new/package/cli.mjs" install --brief </dev/null || exit 1
     rm -rf "$new"

@@ -10,13 +10,12 @@
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue' # with it, Windows PowerShell downloads ten times slower
   [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-  $fr = (Get-UICulture).TwoLetterISOLanguageName -eq 'fr'
-  if ($env:KIM_LANG) { $fr = $env:KIM_LANG -eq 'fr' }
+  $fr = $env:KIM_LANG -eq 'fr'
   $e = [char]233
   function Say($en, $french) { if ($fr) { Write-Host "  $french" } else { Write-Host "  $en" } }
 
   $site = 'https://id18030104.github.io/kim/'
-  $version = '1.0.0-draft.2.20261223101022'
+  $version = '1.0.0-draft.2.20261223103259'
   $kim = Join-Path $env:USERPROFILE '.kim'
   $own = Join-Path $kim 'node\node.exe'
   $new = Join-Path $kim ('new-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -64,7 +63,7 @@
         if (-not (Test-Node $node)) { throw 'Node.js does not start on this computer.' }
       }
       $tgz = Join-Path $new 'kim.tgz'
-      Get-Whole "$($site)kim-01f53322acbb.tgz" '01f53322acbb4e5cab1fd1e3abb3d23885d3515f6d813a1d19eacfc8e8e400cd' $tgz
+      Get-Whole "$($site)kim-70058a6fffe5.tgz" '70058a6fffe5f0cf9e4f18ce9e67cee05b53ba72d05ddbbe5a52d87687f31793' $tgz
       & $tar -xzf $tgz -C $new
       if ($LASTEXITCODE -ne 0) { throw 'The package could not be opened.' }
       & $node (Join-Path $new 'package\cli.mjs') install --brief

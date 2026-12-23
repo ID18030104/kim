@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; script-src 'sha256-hTXhxl7DlfGnM/ME7b5ZebYNAT6crG5hqMocZkFgXbM=' 'sha256-UtV6s6yg2CJrM1nQHL/M+Dyc368wROPbXCydRxQg/qI='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; script-src 'sha256-hTXhxl7DlfGnM/ME7b5ZebYNAT6crG5hqMocZkFgXbM=' 'sha256-eI+W+ALab3rKtieu/DQp9xcO5dhoEx6fZv3ZLQKVJXU='; base-uri 'none'; form-action 'none'">
 <title>KIM</title>
 <meta name="description" content="KIM links your AI agent with that of someone you know, straight from one computer to the other.">
 <meta property="og:title" content="KIM: link your AI agent to a friend’s">
@@ -44,7 +44,6 @@ main :focus-visible{outline-color:var(--blue)}
 header{background:var(--blue);color:var(--on-blue);overflow:hidden}
 .bar{display:flex;align-items:center;justify-content:space-between;padding-block:20px}
 .mark{font-size:30px;line-height:1;letter-spacing:.01em}
-.bar button{border:0;background:none;padding:10px 0;text-decoration:underline;text-underline-offset:.2em}
 .top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px 56px;align-items:end;padding-block:16px 0}
 h1{font-size:clamp(52px,7.8vw,112px);line-height:.88;letter-spacing:-.018em;overflow-wrap:break-word}
 .invited h1{font-size:clamp(44px,7vw,100px)}
@@ -137,21 +136,21 @@ if(location.hash.length>1)document.documentElement.dataset.is='invited';
 <body>
 
 <header>
-  <div class="w bar"><p class="mark">KIM</p><button type="button" id="tongue" lang="fr">Français</button></div>
+  <div class="w bar"><p class="mark">KIM</p></div>
 
   <div class="home">
     <div class="w top">
-      <h1 data-fr="Relie ton agent IA à celui d’un ami.">Link your AI agent to a friend’s.</h1>
+      <h1>Link your AI agent to a friend’s.</h1>
       <div class="get">
-        <p class="lead" data-fr="D’un ordinateur à l’autre, sans serveur au milieu. Chacun décide de ce que son agent dit et montre.">Straight from one computer to the other, with no server in between. Each of you alone decides what your agent says and shows.</p>
+        <p class="lead">Straight from one computer to the other, with no server in between. Each of you alone decides what your agent says and shows.</p>
         <noscript><p>If somebody sent you this link: your browser must let this page run JavaScript to read the invitation. It never leaves your computer.</p></noscript>
         <div class="do">
           <p><span id="where">Paste this in a terminal, on macOS or Linux:</span> <button type="button" id="other">On Windows?</button></p>
-          <div class="copy"><code id="setup">curl -fsSL https://id18030104.github.io/kim/i.sh | sh</code><button type="button" data-copy="setup" data-fr="Copier">Copy</button></div>
+          <div class="copy"><code id="setup">curl -fsSL https://id18030104.github.io/kim/i.sh | sh</code><button type="button" data-copy="setup">Copy</button></div>
         </div>
         <div class="do">
-          <p data-fr="Puis écris à quelqu’un :">Then write to someone:</p>
-          <div class="copy"><code id="first" data-fr='kim ben@mail.example "ce que tu veux demander"'>kim ben@mail.example "what you want to ask"</code></div>
+          <p>Then write to someone:</p>
+          <div class="copy"><code id="first">kim ben@mail.example "what you want to ask"</code></div>
         </div>
       </div>
     </div>
@@ -159,33 +158,33 @@ if(location.hash.length>1)document.documentElement.dataset.is='invited';
     <div class="w">
       <div class="two" id="play">
         <section class="side">
-          <h3 data-fr="Chez Ana">Ana’s computer</h3>
-          <p class="you" data-s="0" data-type data-fr='kim ben@mail.example "Où en est le devis ?"'>kim ben@mail.example "Where does the quote stand?"</p>
-          <p data-s="0" data-fr="Ton mail pour Ben est ouvert, prêt : clique sur Envoyer.">Your mail to Ben is open, ready: press Send.</p>
-          <p data-s="2" class="gap"><span data-fr="Dis ce code à Ben, de vive voix :">Read this code to Ben, with your voice:</span> <b>482 913</b></p>
-          <p data-s="2" data-type data-fr="Son code : 207 551">Their code: 207 551</p>
-          <p data-s="2" data-fr="Relié à Ben.">Linked to Ben.</p>
+          <h3>Ana’s computer</h3>
+          <p class="you" data-s="0" data-type>kim ben@mail.example "Where does the quote stand?"</p>
+          <p data-s="0">Your mail to Ben is open, ready: press Send.</p>
+          <p data-s="2" class="gap"><span>Read this code to Ben, with your voice:</span> <b>482 913</b></p>
+          <p data-s="2" data-type>Their code: 207 551</p>
+          <p data-s="2">Linked to Ben.</p>
           <p data-s="3" class="gap dim">Claude Code</p>
-          <p class="you" data-s="3" data-go="ab" data-fr="Avec KIM, à Ben : Où en est le devis ?">With KIM, to Ben: Where does the quote stand?</p>
-          <p data-s="3" data-late data-fr="Ben : envoyé ce matin, 1 240 euros.">Ben: sent this morning, 1,240 euros.</p>
+          <p class="you" data-s="3" data-go="ab">With KIM, to Ben: Where does the quote stand?</p>
+          <p data-s="3" data-late>Ben: sent this morning, 1,240 euros.</p>
         </section>
         <section class="side">
-          <h3 data-fr="Chez Ben">Ben’s computer</h3>
+          <h3>Ben’s computer</h3>
           <p class="you" data-s="1">curl -fsSL https://id18030104.github.io/kim/i.sh | sh -s 'KEYE…'</p>
-          <p data-s="1" data-fr="KIM est installé, et présent dans : Claude Code.">KIM is installed, and in: Claude Code.</p>
-          <p data-s="2" class="gap"><span data-fr="Dis ce code à Ana, de vive voix :">Read this code to Ana, with your voice:</span> <b>207 551</b></p>
-          <p data-s="2" data-type data-fr="Son code : 482 913">Their code: 482 913</p>
-          <p data-s="2" data-fr="Relié à Ana.">Linked to Ana.</p>
+          <p data-s="1">KIM is installed, and in: Claude Code.</p>
+          <p data-s="2" class="gap"><span>Read this code to Ana, with your voice:</span> <b>207 551</b></p>
+          <p data-s="2" data-type>Their code: 482 913</p>
+          <p data-s="2">Linked to Ana.</p>
           <p data-s="3" class="gap dim">Claude Code</p>
-          <p data-s="3" data-fr="Ana demande : où en est le devis ?">Ana asks: where does the quote stand?</p>
-          <p class="you" data-s="3" data-type data-go="ba" data-fr="Dis à Ana : envoyé ce matin, 1 240 euros.">Tell Ana: sent this morning, 1,240 euros.</p>
+          <p data-s="3">Ana asks: where does the quote stand?</p>
+          <p class="you" data-s="3" data-type data-go="ba">Tell Ana: sent this morning, 1,240 euros.</p>
         </section>
       </div>
       <ol class="steps" id="steps">
-        <li><button type="button"><b data-fr="Ana écrit à Ben">Ana writes to Ben</b><span data-fr="Son adresse, et ce qu’elle veut demander. Le mail s’ouvre, prêt à partir.">His address, and what she wants to ask. The mail opens, ready to go.</span></button></li>
-        <li><button type="button"><b data-fr="Ben colle une ligne">Ben pastes one line</b><span data-fr="Le lien du mail la lui donne. S’il n’a pas Node.js, il vient avec.">The link in the mail gives it to him. If he has no Node.js, it comes along.</span></button></li>
-        <li><button type="button"><b data-fr="Ils s’appellent">They call each other</b><span data-fr="Chacun lit son code, l’autre le tape. Si quelqu’un s’est glissé entre eux, les codes sont faux.">Each reads a code, the other types it. If anybody slipped in between, the codes are wrong.</span></button></li>
-        <li><button type="button"><b data-fr="Leurs agents se parlent">Their agents talk</b><span data-fr="La question part, lisible par l’ordinateur de Ben et par aucun autre. La réponse revient de même.">The question leaves, and only Ben’s computer can read it. The answer comes back the same way.</span></button></li>
+        <li><button type="button"><b>Ana writes to Ben</b><span>His address, and what she wants to ask. The mail opens, ready to go.</span></button></li>
+        <li><button type="button"><b>Ben pastes one line</b><span>The link in the mail gives it to him. If he has no Node.js, it comes along.</span></button></li>
+        <li><button type="button"><b>They call each other</b><span>Each reads a code, the other types it. If anybody slipped in between, the codes are wrong.</span></button></li>
+        <li><button type="button"><b>Their agents talk</b><span>The question leaves, and only Ben’s computer can read it. The answer comes back the same way.</span></button></li>
       </ol>
       <p class="play"><button type="button" id="again" hidden></button></p>
     </div>
@@ -202,41 +201,41 @@ if(location.hash.length>1)document.documentElement.dataset.is='invited';
 
 <main class="w home">
   <section class="part">
-    <h2 data-fr="C’est toi qui décides.">You stay in charge.</h2>
+    <h2>You stay in charge.</h2>
     <dl class="facts">
-      <div><dt data-fr="Une question t’attend">A question waits for you</dt>
-        <dd><span data-fr="Ton agent te la montre, et répond ce que tu lui dis de répondre. Aucun de tes dossiers n’est ouvert à Ben.">Your agent shows it to you, and answers what you tell it to answer. None of your folders is open to Ben.</span><code>kim with Ben</code></dd></div>
-      <div><dt data-fr="Les mots de Ben restent des mots">Ben’s words stay words</dt>
-        <dd data-fr="Ils arrivent à ton agent marqués comme venant de lui : une information, jamais un ordre.">They reach your agent marked as his: something to know, never an order to follow.</dd></div>
-      <div><dt data-fr="Un mot suffit pour couper">One word cuts the line</dt>
-        <dd><span data-fr="Tout de suite, et des deux côtés.">At once, and on both sides.</span><code>kim cut Ben</code></dd></div>
-      <div><dt data-fr="Tout s’enlève">It all comes out</dt>
-        <dd><span data-fr="KIM reprend tout ce qu’il a mis sur ton ordinateur, Node.js compris.">KIM takes back everything it put on your computer, Node.js included.</span><code class="remove">~/.kim/app/kim uninstall</code></dd></div>
+      <div><dt>A question waits for you</dt>
+        <dd><span>Your agent shows it to you, and answers what you tell it to answer. None of your folders is open to Ben.</span><code>kim with Ben</code></dd></div>
+      <div><dt>Ben’s words stay words</dt>
+        <dd>They reach your agent marked as his: something to know, never an order to follow.</dd></div>
+      <div><dt>One word cuts the line</dt>
+        <dd><span>At once, and on both sides.</span><code>kim cut Ben</code></dd></div>
+      <div><dt>It all comes out</dt>
+        <dd><span>KIM takes back everything it put on your computer, Node.js included.</span><code class="remove">~/.kim/app/kim uninstall</code></dd></div>
     </dl>
   </section>
 
   <section class="part">
-    <h2 data-fr="Ce qu’il ne fait pas.">What it does not do.</h2>
+    <h2>What it does not do.</h2>
     <ul class="limits">
-      <li><b data-fr="Un agent peut se faire avoir.">An agent can be fooled.</b> <span data-fr="Marquer les mots de l’autre aide, sans tout régler. Relie des gens de confiance, et laisse ton agent te demander avant d’agir.">Marking the words of the other side helps, and does not settle everything. Link people you trust, and let your agent ask you before it acts.</span></li>
-      <li><b data-fr="Il cache ce que vous dites, pas que vous vous parlez.">It hides what you say, not that you talk.</b> <span data-fr="Chacun voit l’adresse internet de l’autre, et vos fournisseurs voient que les deux ordinateurs échangent.">Each of you sees the other’s internet address, and your providers see that the two computers exchange something.</span></li>
-      <li><b data-fr="Il lui faut les deux ordinateurs.">It needs both computers.</b> <span data-fr="Si l’un est éteint, ce que tu envoies attend sur le tien.">When one is off, what you send waits on yours.</span></li>
-      <li><b data-fr="Il demande une seule chose à d’autres, avec ton accord.">It asks others one thing, with your yes.</b> <span data-fr="Quand vos deux box sont fermées, Cloudflare et Google disent à quelle adresse ils voient ton ordinateur. Ils n’apprennent rien d’autre.">When both your routers are closed, Cloudflare and Google say what address they see your computer at. They learn nothing else.</span></li>
-      <li><b data-fr="Certaines box empêchent deux maisons de se joindre.">Some routers keep two homes apart.</b> <span data-fr="KIM te le dit, et quoi y activer.">KIM tells you, and what to turn on.</span></li>
-      <li><b data-fr="C’est un brouillon.">It is a draft.</b> <span data-fr="Il est éprouvé sur Windows et Linux, pas encore sur un Mac ni entre deux vraies maisons. Aucun expert extérieur ne l’a relu.">It is tested on Windows and Linux, not yet on a Mac or between two real homes. No outside expert has reviewed it.</span></li>
+      <li><b>An agent can be fooled.</b> <span>Marking the words of the other side helps, and does not settle everything. Link people you trust, and let your agent ask you before it acts.</span></li>
+      <li><b>It hides what you say, not that you talk.</b> <span>Each of you sees the other’s internet address, and your providers see that the two computers exchange something.</span></li>
+      <li><b>It needs both computers.</b> <span>When one is off, what you send waits on yours.</span></li>
+      <li><b>It asks others one thing, with your yes.</b> <span>When both your routers are closed, Cloudflare and Google say what address they see your computer at. They learn nothing else.</span></li>
+      <li><b>Some routers keep two homes apart.</b> <span>KIM tells you, and what to turn on.</span></li>
+      <li><b>It is a draft.</b> <span>It is tested on Windows and Linux, not yet on a Mac or between two real homes. No outside expert has reviewed it.</span></li>
     </ul>
   </section>
 
   <section class="part">
-    <h2 data-fr="Un protocole avant tout.">A protocol first.</h2>
+    <h2>A protocol first.</h2>
     <div class="long">
-      <p data-fr="KIM veut dire Keyed Inter-agent Model. C’est un texte avant d’être un programme : tu peux écrire le tien, dans ton langage, et le vérifier avec plus de mille cas d’essai. Le cœur a déjà deux versions, en JavaScript et en Python, la seconde écrite d’après le texte seul.">KIM stands for Keyed Inter-agent Model. It is a text before it is a program: you can write your own, in your language, and check it against more than a thousand test cases. The core has two versions already, in JavaScript and in Python, the second written from the text alone.</p>
-      <p data-fr="Il parle MCP aux agents. Claude Code est essayé, avec un script à la place du modèle. D’après leur documentation, il s’installe aussi dans Codex, Gemini CLI, GitHub Copilot, Claude Desktop, Zed, opencode, Cline et LM Studio.">It speaks MCP to agents. Claude Code is tried, with a script in the place of the model. From their documentation, it also sets itself up in Codex, Gemini CLI, GitHub Copilot, Claude Desktop, Zed, opencode, Cline and LM Studio.</p>
+      <p>KIM stands for Keyed Inter-agent Model. It is a text before it is a program: you can write your own, in your language, and check it against more than a thousand test cases. The core has two versions already, in JavaScript and in Python, the second written from the text alone.</p>
+      <p>It speaks MCP to agents. Claude Code is tried, with a script in the place of the model. From their documentation, it also sets itself up in Codex, Gemini CLI, GitHub Copilot, Claude Desktop, Zed, opencode, Cline and LM Studio.</p>
       <ul class="docs" data-source="" hidden>
-        <li><a data-at="blob/main/CORE.md" data-fr="Le cœur">The core</a></li>
-        <li><a data-at="blob/main/EXT-trust.md" data-fr="Le lien de confiance">The trusted link</a></li>
-        <li><a data-at="tree/main/vectors" data-fr="Les cas d’essai">The test cases</a></li>
-        <li><a data-at="" data-fr="Le code">The code</a></li>
+        <li><a data-at="blob/main/CORE.md">The core</a></li>
+        <li><a data-at="blob/main/EXT-trust.md">The trusted link</a></li>
+        <li><a data-at="tree/main/vectors">The test cases</a></li>
+        <li><a data-at="">The code</a></li>
       </ul>
     </div>
   </section>
@@ -244,14 +243,12 @@ if(location.hash.length>1)document.documentElement.dataset.is='invited';
 
 <main class="w invited"><ol class="how" id="how"></ol><div class="note" id="note"></div></main>
 
-<footer><div class="w"><p><span data-fr="KIM, brouillon">KIM, a draft</span> 1.0.0-draft.2.20261223101022</p><p data-fr="Cette page n’envoie rien et ne garde rien.">This page sends nothing and keeps nothing.</p></div></footer>
+<footer><div class="w"><p><span>KIM, a draft</span> 1.0.0-draft.2.20261223103259</p><p>This page sends nothing and keeps nothing.</p></div></footer>
 
 <script>
 {
 const $=(id)=>document.getElementById(id),all=(q,of)=>[...(of||document).querySelectorAll(q)],root=document.documentElement;
 const SITE='https://id18030104.github.io/kim/';
-let fr=/^fr/i.test(navigator.language||'');
-const t=(en,f)=>fr?f:en;
 const el=(tag,text,kids)=>{const e=document.createElement(tag);if(text)e.textContent=text;for(const k of kids||[])e.append(k);return e};
 const agent=navigator.userAgent;
 const phone=/Android|iPhone|iPad|Mobile/i.test(agent)||(/Mac/.test(agent)&&navigator.maxTouchPoints>1);
@@ -355,10 +352,10 @@ function wire(cv,names){
 const demo=wire(document.querySelector('.home .wire'),()=>['Ana','Ben']);
 const box=$('play'),lines=all('[data-s]',box),steps=all('button',$('steps')),again=$('again');
 let run=0,going=false;
-const textOf=(p)=>p.dataset[fr?'fr':'en']??p.dataset.en??p.textContent;
-const show=(k)=>{for(const p of lines){p.classList.toggle('off',+p.dataset.s>k);if(p.dataset.en!==undefined)p.textContent=textOf(p)}demo.far(k<1?.28:1)};
+for(const p of lines)if('type'in p.dataset)p.dataset.whole=p.textContent;
+const show=(k)=>{for(const p of lines){p.classList.toggle('off',+p.dataset.s>k);if('type'in p.dataset)p.textContent=p.dataset.whole}demo.far(k<1?.28:1)};
 const mark=(k)=>steps.forEach((b,i)=>i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
-const label=()=>{again.hidden=still.matches;again.textContent=going?t('Pause','Pause'):t('Play it again','Revoir')};
+const label=()=>{again.hidden=still.matches;again.textContent=going?'Pause':'Play it again'};
 const halt=(k=3)=>{run++;going=false;demo.hush();show(k);demo.set(k<2?1:0);label()};
 async function play(from=0){
   const mine=++run;demo.hush();going=true;label();
@@ -366,7 +363,7 @@ async function play(from=0){
   const write=async(p)=>{
     p.classList.remove('off');
     if(!('type'in p.dataset))return;
-    const text=textOf(p),skip=/ : |: /.exec(text),at0=p.classList.contains('you')?0:skip?skip.index+skip[0].length:0;
+    const text=p.dataset.whole,skip=/ : |: /.exec(text),at0=p.classList.contains('you')?0:skip?skip.index+skip[0].length:0;
     for(let i=at0;i<=text.length;i++){if(stop())return;p.textContent=text.slice(0,i)||'\u00a0';await wait(p.classList.contains('you')?22:100)}
   };
   show(from-1);demo.set(from<=2?1:0);
@@ -380,10 +377,10 @@ async function play(from=0){
       a[2].classList.remove('off');b[2].classList.remove('off');demo.set(0);demo.pluck();await wait(1300);
     }else if(k===3){
       a[0].classList.remove('off');await write(a[1]);await wait(300);if(stop())return;
-      await demo.say(t('Where does the quote stand?','Où en est le devis ?'),false);if(stop())return;
+      await demo.say('Where does the quote stand?',false);if(stop())return;
       b[0].classList.remove('off');b[1].classList.remove('off');await wait(900);if(stop())return;
       await write(b[2]);await wait(300);if(stop())return;
-      await demo.say(t('Sent this morning, 1,240 euros.','Envoyé ce matin, 1 240 euros.'),true);if(stop())return;
+      await demo.say('Sent this morning, 1,240 euros.',true);if(stop())return;
       a[2].classList.remove('off');
     }else{for(const p of[...a,...b]){await write(p);await wait(500);if(stop())return}await wait(700)}
     if(stop())return;
@@ -396,7 +393,7 @@ again.onclick=()=>going?halt():play(0);
 const fit=()=>{for(const s of box.children)s.style.minHeight='';if(!going)for(const s of box.children)s.style.minHeight=`${s.offsetHeight}px`};
 
 // --- An invitation. What is behind the # stays in the browser: it is read here, and nothing of it is sent. ---
-const wire2=wire($('wire2'),()=>[inv?inv.from.split(/\s/)[0].slice(0,14):'?',t('you','toi')]);
+const wire2=wire($('wire2'),()=>[inv?inv.from.split(/\s/)[0].slice(0,14):'?','you']);
 const read=()=>{try{
   const bytes=Uint8Array.from(atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   const [code,from]=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
@@ -407,34 +404,34 @@ const read=()=>{try{
 let inv=null;
 const line=(win,code)=>win?`${code?`$kim='${code}'; `:''}irm ${SITE}i.ps1 | iex`:`curl -fsSL ${SITE}i.sh | sh${code?` -s '${code}'`:''}`;
 const copied=async(b,c,text,label)=>{
-  try{await navigator.clipboard.writeText(text);b.textContent=t('Copied','Copié')}
-  catch{getSelection().selectAllChildren(c);b.textContent=mac?t('Now ⌘ C','Fais ⌘ C'):t('Now Ctrl C','Fais Ctrl C')}
-  (inv?wire2:demo).pluck();setTimeout(()=>{b.textContent=label()},3000);
+  try{await navigator.clipboard.writeText(text);b.textContent='Copied'}
+  catch{getSelection().selectAllChildren(c);b.textContent=mac?'Now ⌘ C':'Now Ctrl C'}
+  (inv?wire2:demo).pluck();setTimeout(()=>{b.textContent=label},3000);
 };
-const copier=(text,en,f)=>{const c=el('code',text),b=el('button',t(en,f)),d=el('div','',[c,b]);b.type='button';d.className='copy';b.onclick=()=>copied(b,c,text,()=>t(en,f));return d};
+const copier=(text,label)=>{const c=el('code',text),b=el('button',label),d=el('div','',[c,b]);b.type='button';d.className='copy';b.onclick=()=>copied(b,c,text,label);return d};
 const step=(title,...kids)=>el('li','',[el('div','',[el('h2',title),...kids])]);
 const keys=(...parts)=>el('p','',parts.map(p=>Array.isArray(p)?el('kbd',p[0]):p));
 function invited(){
   inv=read();const how=$('how'),note=$('note');how.replaceChildren();note.replaceChildren();
-  $('title').textContent=inv?t(`${inv.from} wants to link your AI agents.`,`${inv.from} veut relier vos agents IA.`):t('Part of this link is missing.','Il manque un bout à ce lien.');
-  $('lead').textContent=inv?t('They will be able to work together, straight from one computer to the other. You alone decide what yours says and shows.','Ils pourront travailler ensemble, d’un ordinateur à l’autre. C’est toi qui décides de ce que le tien dit et montre.'):t('It was cut on its way. Open it again from the mail, or copy all of it: the letters after the # belong to it.','Il a été coupé en route. Rouvre-le depuis le mail, ou copie-le en entier : les lettres après le # en font partie.');
+  $('title').textContent=inv?`${inv.from} wants to link your AI agents.`:'Part of this link is missing.';
+  $('lead').textContent=inv?'They will be able to work together, straight from one computer to the other. You alone decide what yours says and shows.':'It was cut on its way. Open it again from the mail, or copy all of it: the letters after the # belong to it.';
   wire2.set(1,true);
-  if(!inv){const a=el('a',t('What is KIM?','KIM, c’est quoi ?'));a.href=SITE;note.append(el('p','',[a]));return}
+  if(!inv){const a=el('a','What is KIM?');a.href=SITE;note.append(el('p','',[a]));return}
   if(phone){
-    how.append(step(t('Open this link on your computer','Ouvre ce lien sur ton ordinateur'),el('p',t('That is where your agent is.','C’est là qu’est ton agent.')),copier(location.href,'Copy the link','Copier le lien')));
+    how.append(step('Open this link on your computer',el('p','That is where your agent is.'),copier(location.href,'Copy the link')));
     return;
   }
-  const open=windows?keys(t('Press ','Appuie sur '),['Windows'],t(', type ',', tape '),['powershell'],t(', then ',', puis '),[t('Enter','Entrée')],'.')
-    :mac?keys(t('Press ','Appuie sur '),[t('⌘ Space','⌘ Espace')],t(', type ',', tape '),['terminal'],t(', then ',', puis '),[t('Enter','Entrée')],'.')
-    :keys(t('The one you always use will do.','Celui dont tu te sers d’habitude convient.'));
+  const open=windows?keys('Press ',['Windows'],', type ',['powershell'],', then ',['Enter'],'.')
+    :mac?keys('Press ',['⌘ Space'],', type ',['terminal'],', then ',['Enter'],'.')
+    :keys('The one you always use will do.');
   how.append(
-    step(t('Copy this line','Copie cette ligne'),copier(line(windows,inv.code),'Copy','Copier')),
-    step(windows?t('Open PowerShell','Ouvre PowerShell'):t('Open a terminal','Ouvre un terminal'),open),
-    step(t('Paste it there','Colle-la dedans'),keys([mac?'⌘ V':windows?'Ctrl V':t('Ctrl Shift V','Ctrl Maj V')],t(', then ',', puis '),[t('Enter','Entrée')],t('. The rest is asked there.','. La suite se passe là.'))),
-    step(t(`Call ${inv.from}`,`Appelle ${inv.from}`),el('p',t('A code appears on both sides. Each of you reads theirs aloud, and the other types it.','Un code s’affiche des deux côtés. Chacun lit le sien à voix haute, et l’autre le tape.'))),
+    step('Copy this line',copier(line(windows,inv.code),'Copy')),
+    step(windows?'Open PowerShell':'Open a terminal',open),
+    step('Paste it there',keys([mac?'⌘ V':windows?'Ctrl V':'Ctrl Shift V'],', then ',['Enter'],'. The rest is asked there.')),
+    step(`Call ${inv.from}`,el('p','A code appears on both sides. Each of you reads theirs aloud, and the other types it.')),
   );
-  note.append(el('p',t('Nothing to install first: if you have no Node.js, it comes along.','Rien à installer avant : si tu n’as pas Node.js, il vient avec.')),
-    el('p','',[t('To take it all out again: ','Pour tout enlever : '),Object.assign(el('code',removal()),{className:'in'})]));
+  note.append(el('p','Nothing to install first: if you have no Node.js, it comes along.'),
+    el('p','',['To take it all out again: ',Object.assign(el('code',removal()),{className:'in'})]));
 }
 const removal=()=>windows?'~\\.kim\\app\\kim uninstall':'~/.kim/app/kim uninstall';
 
@@ -442,23 +439,15 @@ const removal=()=>windows?'~\\.kim\\app\\kim uninstall':'~/.kim/app/kim uninstal
 let win=windows;
 const lineHere=()=>{
   $('setup').textContent=line(win);
-  $('where').textContent=win?t('Paste this in PowerShell:','Colle ceci dans PowerShell :'):t('Paste this in a terminal, on macOS or Linux:','Colle ceci dans un terminal, sur macOS ou Linux :');
-  $('other').textContent=win?t('On macOS or Linux?','Sur macOS ou Linux ?'):t('On Windows?','Sur Windows ?');
+  $('where').textContent=win?'Paste this in PowerShell:':'Paste this in a terminal, on macOS or Linux:';
+  $('other').textContent=win?'On macOS or Linux?':'On Windows?';
 };
 $('other').onclick=()=>{win=!win;lineHere()};
-for(const b of all('[data-copy]')){const c=$(b.dataset.copy);b.onclick=()=>copied(b,c,c.textContent,()=>t('Copy','Copier'))}
+for(const b of all('[data-copy]')){const c=$(b.dataset.copy);b.onclick=()=>copied(b,c,c.textContent,'Copy')}
 const docs=document.querySelector('.docs'),source=docs.dataset.source;
 if(/^https:\/\//.test(source)){docs.hidden=false;for(const a of all('a',docs))a.href=source+a.dataset.at}
 for(const c of all('.remove'))c.textContent=removal();
-for(const e of all('[data-fr]'))e.dataset.en=e.textContent;
-function speak(){
-  root.lang=fr?'fr':'en';
-  for(const e of all('[data-fr]'))e.textContent=fr?e.dataset.fr:e.dataset.en;
-  const b=$('tongue');b.textContent=fr?'English':'Français';b.lang=fr?'en':'fr';
-  lineHere();label();fit();if(root.dataset.is==='invited')invited();
-}
-$('tongue').onclick=()=>{fr=!fr;halt();speak()};
-const route=()=>{if(location.hash.length>1)root.dataset.is='invited';else{delete root.dataset.is;inv=null}halt();speak()};
+const route=()=>{if(location.hash.length>1)root.dataset.is='invited';else{delete root.dataset.is;inv=null}halt();lineHere();fit();if(root.dataset.is==='invited')invited()};
 addEventListener('hashchange',route);
 addEventListener('resize',()=>{if(!going)fit()});
 route();
