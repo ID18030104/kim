@@ -15,7 +15,7 @@
   function Say($en, $french) { if ($fr) { Write-Host "  $french" } else { Write-Host "  $en" } }
 
   $site = 'https://id18030104.github.io/kim/'
-  $version = '1.0.0-draft.2.20261223103259'
+  $version = '1.0.0-draft.2.20261223161107'
   $kim = Join-Path $env:USERPROFILE '.kim'
   $own = Join-Path $kim 'node\node.exe'
   $new = Join-Path $kim ('new-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -63,7 +63,7 @@
         if (-not (Test-Node $node)) { throw 'Node.js does not start on this computer.' }
       }
       $tgz = Join-Path $new 'kim.tgz'
-      Get-Whole "$($site)kim-70058a6fffe5.tgz" '70058a6fffe5f0cf9e4f18ce9e67cee05b53ba72d05ddbbe5a52d87687f31793' $tgz
+      Get-Whole "$($site)kim-6513d6989c02.tgz" '6513d6989c02b70e4056e5ea157c5b92d49306878f83799b723b3e9eada793ac' $tgz
       & $tar -xzf $tgz -C $new
       if ($LASTEXITCODE -ne 0) { throw 'The package could not be opened.' }
       & $node (Join-Path $new 'package\cli.mjs') install --brief
@@ -76,11 +76,5 @@
     if (Test-Path -LiteralPath $new) { Remove-Item -LiteralPath $new -Recurse -Force -ErrorAction SilentlyContinue }
   }
   if ($code) { & $node (Join-Path $kim 'app\kim.mjs') join $code }
-  else {
-    # The short word, when it is ours.
-    $word = Get-Command kim -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($word -and (Select-String -LiteralPath $word.Source -SimpleMatch 'Written by KIM.' -Quiet)) { $word = 'kim' } else { $word = '~/.kim/app/kim' }
-    Write-Host ''
-    Say "Now type:  $word <e-mail address of somebody>" "Tape maintenant :  $word <adresse e-mail de quelqu'un>"
-  }
+  else { & $node (Join-Path $kim 'app\kim.mjs') window }
 } $kim

@@ -32,7 +32,7 @@ main() {
   printf '\n'
   node=$(command -v node 2>/dev/null || true)
   good "$node" || node=$own
-  if ! { good "$node" && [ -f "$kim/app/kim" ] && grep -q '"version": "1.0.0-draft.2.20261223103259"' "$kim/app/current.json" 2>/dev/null; }; then
+  if ! { good "$node" && [ -f "$kim/app/kim" ] && grep -q '"version": "1.0.0-draft.2.20261223161107"' "$kim/app/current.json" 2>/dev/null; }; then
     say 'KIM is being set up. A minute at most.' "KIM s'installe. Une minute au plus."
     mask=$(umask)
     umask 077
@@ -55,25 +55,16 @@ main() {
       node=$own
       good "$node" || stop 'Node.js does not start on this computer (https://nodejs.org)'
     fi
-    whole "https://id18030104.github.io/kim/kim-70058a6fffe5.tgz" 70058a6fffe5f0cf9e4f18ce9e67cee05b53ba72d05ddbbe5a52d87687f31793 "$new/kim.tgz"
+    whole "https://id18030104.github.io/kim/kim-6513d6989c02.tgz" 6513d6989c02b70e4056e5ea157c5b92d49306878f83799b723b3e9eada793ac "$new/kim.tgz"
     tar -xzf "$new/kim.tgz" -C "$new"
     "$node" "$new/package/cli.mjs" install --brief </dev/null || exit 1
     rm -rf "$new"
     trap - EXIT INT TERM
     umask "$mask" # what their agent makes from here on is as they are used to
   fi
-  if [ -z "$code" ]; then
-    # The short word, when it is ours.
-    word=$(command -v kim 2>/dev/null || true)
-    if [ -n "$word" ] && grep -q 'Written by KIM' "$word" 2>/dev/null; then word=kim; else word='~/.kim/app/kim'; fi
-    printf '\n'
-    say "Now type:  $word <e-mail address of somebody>" "Tape maintenant :  $word <adresse e-mail de quelqu'un>"
-  elif [ -r /dev/tty ] && (: </dev/tty) 2>/dev/null; then
-    # Our own standard input is this text: the person is at the terminal.
-    exec "$node" "$kim/app/kim.mjs" join "$code" </dev/tty
-  else
-    exec "$node" "$kim/app/kim.mjs" join "$code" </dev/null
-  fi
+  # Our own standard input is this text: the person is at the terminal.
+  if [ -r /dev/tty ] && (: </dev/tty) 2>/dev/null; then exec </dev/tty; else exec </dev/null; fi
+  if [ -z "$code" ]; then exec "$node" "$kim/app/kim.mjs" window; else exec "$node" "$kim/app/kim.mjs" join "$code"; fi
 }
 # Called once it is here to its last line: a download that was cut runs nothing.
 main "$@"
