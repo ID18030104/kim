@@ -17,14 +17,19 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest, ubuntu-latest]
         way: [line, npm]
+        include:
+          - { os: windows-latest, way: pwsh }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
       GITHUB_TOKEN: ${{ github.token }}
+      TRIAL_PTY: ${{ github.workspace }}/../pty
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - run: npm install --prefix "$TRIAL_PTY" node-pty@1.1.0
+        shell: bash
       - run: node .github/trial/trial.mjs one ${{ matrix.way }}
   far:
     strategy:
@@ -41,8 +46,11 @@ jobs:
     timeout-minutes: 20
     env:
       GITHUB_TOKEN: ${{ github.token }}
+      TRIAL_PTY: ${{ github.workspace }}/../pty
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - run: npm install --prefix "$TRIAL_PTY" node-pty@1.1.0
+        shell: bash
       - run: node .github/trial/trial.mjs far "${{ matrix.pair }}" ${{ matrix.who }}

@@ -1,7 +1,7 @@
 // KIM as people meet it, on machines of GitHub that know nothing of it: the
 // public line is run, the window opens, and a browser does what a hand would.
 //
-//   node trial.mjs one [npm]             one machine: set up without Node.js (or `npm create kim`), two
+//   node trial.mjs one line|npm|pwsh     one machine: set up without Node.js (or `npm create kim`), two
 //                                        KIMs side by side, a link, a question, its answer, all taken out
 //   node trial.mjs far <pair> ana|ben    two machines that only the internet joins
 //
@@ -10,9 +10,10 @@
 // It is for machines that are thrown away: it sets KIM up in the home of
 // whoever runs it, so it refuses to run anywhere else.
 
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import dgram from 'node:dgram';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -101,16 +102,20 @@ const POWERSHELL = path.join(system, 'WindowsPowerShell', 'v1.0');
 const BARE = (windows ? [system, POWERSHELL, path.join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WindowsApps')] : ['/usr/bin', '/bin', '/usr/sbin', '/sbin', path.join(home, '.local', 'bin')]).join(path.delimiter);
 const screen = path.join(os.tmpdir(), `screen-${process.pid}`);
 fs.writeFileSync(screen, '');
-const env = (bare) => ({ ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(github_|actions_|runner_|path$)/i.test(k))), PATH: bare ? BARE : process.env.PATH, TRIAL_SCREEN: screen, NODE_OPTIONS: `--import=${pathToFileURL(path.join(import.meta.dirname, 'screen.mjs')).href}` });
-/** A line, typed and run to its end: what it said. */
-function terminal(line, { bare = true, seconds = 240 } = {}) {
-  const [file, args] = windows ? [path.join(POWERSHELL, 'powershell.exe'), ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Restricted', '-Command', line]] : ['/bin/sh', ['-c', line]];
-  const out = path.join(os.tmpdir(), `said-${Date.now()}`);
-  const to = fs.openSync(out, 'w');
-  const r = spawnSync(file, args, { cwd: home, env: env(bare), stdio: ['ignore', to, to], timeout: seconds * 1000 });
-  fs.closeSync(to);
-  const text = fs.readFileSync(out, 'utf8').trim();
-  say(`> ${line}   (${r.status ?? r.error?.code})\n${text}`);
+const env = (bare) => ({ ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(github_|actions_|runner_|path$)/i.test(k))), PATH: bare ? BARE : process.env.PATH, TRIAL_SCREEN: screen, ...(process.platform === 'linux' ? { DISPLAY: ':99' } : {}), NODE_OPTIONS: `--import=${pathToFileURL(path.join(import.meta.dirname, 'screen.mjs')).href}` });
+const pty = createRequire(path.join(process.env.TRIAL_PTY, 'x.js'))('node-pty');
+/** What was written there, without the moves of the cursor. */
+const plain = (t) => t.replace(/\x1B\[\d*;?\d*H/g, '\n').replace(/\x1B\[(\d*)C/g, (_, n) => ' '.repeat(Number(n) || 1)).replace(/\x1B\][^\x07\x1B]*(?:\x07|\x1B\\)|\x1B\[[0-9;?]*[ -/]*[@-~]|\x1B[^[\]]/g, '').replace(/[^\n]*\r(?!\n)/g, '').replaceAll('\r', '').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+/** A line, typed in a terminal and run to its end: what it said. */
+async function terminal(line, { bare = true, seconds = 240, shell = path.join(POWERSHELL, 'powershell.exe'), policy = 'Restricted' } = {}) {
+  const [file, args] = windows ? [shell, ['-NoLogo', '-NoProfile', '-ExecutionPolicy', policy, '-Command', line]] : ['/bin/sh', ['-c', line]];
+  const p = pty.spawn(file, args, { cwd: home, env: env(bare), cols: 200, rows: 60 });
+  let text = '';
+  p.onData((d) => { text += d; });
+  const code = await Promise.race([new Promise((resolve) => { p.onExit((e) => resolve(e.exitCode)); }), pause(seconds * 1000).then(() => 'still there')]);
+  await pause(300);
+  text = plain(text);
+  say(`> ${line}   (${code})\n${text}`);
   return text;
 }
 let seen = 0;
@@ -141,9 +146,9 @@ async function wayOut() {
 }
 
 // --- What is lived ----------------------------------------------------------------------------------
-async function setUp(line, bare) {
+async function setUp(line, o) {
   const t = Date.now();
-  const text = terminal(line, { bare });
+  const text = await terminal(line, o);
   const url = await opened();
   say(`the window opened ${((Date.now() - t) / 1000).toFixed(1)} s after the line`);
   if (!/Its window is open/.test(text)) throw new Error('the terminal did not end well');
@@ -155,9 +160,9 @@ async function answered(ana, ben, both) {
   if (ana) { await ana.sees('Sent this morning, 1,240 euros.', 60); say('asked, and answered'); }
   if (both) say(`Ana reads:\n${await ana.text()}`);
 }
-function takenOut() {
-  terminal(`${command} uninstall --sure --now`);
-  for (let i = 0; i < 80 && fs.existsSync(kim); i += 1) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
+async function takenOut() {
+  await terminal(`${command} uninstall --sure --now`);
+  for (let i = 0; i < 80 && fs.existsSync(kim); i += 1) await pause(250);
   if (fs.existsSync(kim)) throw new Error(`left behind: ${fs.readdirSync(kim)}`);
   say('taken out: nothing of it is left');
 }
@@ -168,11 +173,11 @@ async function one() {
   const b = await browse();
   try {
     const ana = await b.page();
-    await ana.go(await setUp(npm ? 'npm create kim@latest' : LINE, !npm));
+    await ana.go(await setUp(npm ? 'npm create kim@latest' : LINE, npm ? { bare: false, policy: 'RemoteSigned' } : a1 === 'pwsh' ? { shell: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' } : {}));
     await ana.sees('Get my link');
     if (!npm) say(`Node.js came with it: ${fs.existsSync(path.join(kim, 'node', windows ? 'node.exe' : 'node'))}`);
-    terminal(`${command} doctor`);
-    terminal(`${command} window --home "$HOME/kim-ben"`);
+    await terminal(`${command} doctor`);
+    await terminal(`${command} window --home "$HOME/kim-ben"`);
     const ben = await b.page();
     await ben.go(await opened());
     await ben.sees('Get my link');
@@ -184,8 +189,8 @@ async function one() {
     await ana.sees('agent anything.'); await ben.sees('agent anything.');
     say('linked');
     await answered(ana, ben, true);
-    terminal(`${command} stop --home "$HOME/kim-ben"`);
-    takenOut();
+    await terminal(`${command} stop --home "$HOME/kim-ben"`);
+    await takenOut();
   } finally { b.close(); }
 }
 
@@ -199,9 +204,9 @@ async function far() {
   const b = await browse();
   const p = await b.page();
   try {
-    await p.go(await setUp(LINE, true));
+    await p.go(await setUp(LINE));
     await p.sees('Get my link');
-    terminal(`${command} where`);
+    await terminal(`${command} where`);
     if (who === 'ana') {
       await p.press('getlink');
       await send('link', await p.until('document.querySelector(".linkbox code")?.innerText', 90));
@@ -227,11 +232,11 @@ async function far() {
     await answered(who === 'ana' ? p : null, who === 'ben' ? p : null, false);
     await send('done', 'yes');
     await get('done');
-    takenOut();
+    await takenOut();
   } catch (e) { say(`The window says:\n${await p.text().catch(() => '?')}`); throw e; } finally { b.close(); }
 }
 
-const title = what === 'one' ? `${os.platform()} ${os.arch()}, ${a1 === 'npm' ? 'npm create kim' : 'the public line'}` : `${a1}, ${a2} (${os.platform()} ${os.arch()})`;
+const title = what === 'one' ? `${os.platform()} ${os.arch()}, ${{ npm: 'npm create kim', pwsh: 'the public line in PowerShell 7' }[a1] ?? 'the public line'}` : `${a1}, ${a2} (${os.platform()} ${os.arch()})`;
 let well = false;
 try { say(`${title}, ${os.release()}`); await (what === 'one' ? one : far)(); well = true; } catch (e) { say(e.stack ?? e); }
 try { const log = fs.readFileSync(path.join(kim, 'kim.log'), 'utf8').split('\n').filter((l) => /fault|error/i.test(l)); if (log.length) say(`its own notes:\n${log.slice(-15).join('\n')}`); } catch { /* it is gone, as it should be */ }
