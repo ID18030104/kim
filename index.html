@@ -97,7 +97,7 @@ if(!/^#?(\d{3})?$/.test(location.hash))document.documentElement.dataset.is='invi
       <div><dt>It does not work while they sleep</dt><dd>When one computer is off, what you send waits on yours.</dd></div>
       <div><dt>It does not pass every router</dt><dd>Some keep two homes apart. KIM tells you, and what to turn on.</dd></div>
       <div><dt>It asks others one thing</dt><dd>Cloudflare and Google say what address they see your computer at, so that your friend finds it. They learn nothing else, and you can turn it off.</dd></div>
-      <div><dt>It is not finished</dt><dd>It is a draft, tried on Windows and Linux, with a script in the place of the model. Not yet on a Mac, nor between two real homes. No outside expert has reviewed it.</dd></div>
+      <div><dt>It is not finished</dt><dd>It is a draft, tried on fresh Windows, Linux and Mac machines, and with a real Claude. Not yet between two real homes. No outside expert has reviewed it.</dd></div>
     </dl>
   </section>
 
@@ -108,7 +108,7 @@ if(!/^#?(\d{3})?$/.test(location.hash))document.documentElement.dataset.is='invi
   </section>
 </main>
 
-<footer><p>This page sends nothing and keeps nothing.</p><p>To take KIM out again: <code class="remove">~/.kim/app/kim uninstall</code></p><p>KIM 1.0.0-draft.2.20261224140043, a draft</p></footer>
+<footer><p>This page sends nothing and keeps nothing.</p><p>To take KIM out again: <code class="remove">~/.kim/app/kim uninstall</code></p><p>KIM 1.0.0-draft.2.20261224172316, a draft</p></footer>
 </div>
 <script>(()=>{var U=(e,t,n)=>()=>{if(n)throw n[0];try{return e&&(t=e(e=0)),t}catch(o){throw n=[o],o}};function we(e,t=!1){let n=e.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",failIfMajorPerformanceCaveat:!t});if(!n)return null;let o=(i,l)=>{let d=n.createShader(i);if(n.shaderSource(d,l),n.compileShader(d),!n.getShaderParameter(d,n.COMPILE_STATUS))throw new Error(n.getShaderInfoLog(d)??"shader");return d};return{g:n,program(i){let l=n.createProgram();if(n.attachShader(l,o(n.VERTEX_SHADER,ft)),n.attachShader(l,o(n.FRAGMENT_SHADER,ut+i)),n.linkProgram(l),!n.getProgramParameter(l,n.LINK_STATUS))throw new Error(n.getProgramInfoLog(l)??"program");let d={};return{p:l,at:s=>d[s]??=n.getUniformLocation(l,s)}},texture(i,l,d=!1){let s=n.createTexture();n.bindTexture(n.TEXTURE_2D,s),n.texStorage2D(n.TEXTURE_2D,d?Math.floor(Math.log2(Math.max(i,l)))+1:1,n.RGBA8,i,l),n.texParameteri(n.TEXTURE_2D,n.TEXTURE_MIN_FILTER,d?n.LINEAR_MIPMAP_LINEAR:n.NEAREST),n.texParameteri(n.TEXTURE_2D,n.TEXTURE_MAG_FILTER,d?n.LINEAR:n.NEAREST);for(let h of[n.TEXTURE_WRAP_S,n.TEXTURE_WRAP_T])n.texParameteri(n.TEXTURE_2D,h,n.CLAMP_TO_EDGE);return s},target(i){let l=n.createFramebuffer();return n.bindFramebuffer(n.FRAMEBUFFER,l),n.framebufferTexture2D(n.FRAMEBUFFER,n.COLOR_ATTACHMENT0,n.TEXTURE_2D,i,0),l},put(i,l){n.bindTexture(n.TEXTURE_2D,i),n.texSubImage2D(n.TEXTURE_2D,0,0,0,n.RGBA,n.UNSIGNED_BYTE,l)},run(i,l,d){n.bindFramebuffer(n.FRAMEBUFFER,i),n.viewport(0,0,l,d),n.drawArrays(n.TRIANGLES,0,3)}}}var ft,ut,ke,ve,be=U(()=>{ft=`#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`,ut=`#version 300 es

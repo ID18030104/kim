@@ -71,6 +71,8 @@ jobs:
           sudo mkdir -p /etc/netns/hard
           echo nameserver 1.1.1.1 | sudo tee /etc/netns/hard/resolv.conf
       - if: matrix.hard
-        run: sudo -E ip netns exec hard setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups env "PATH=$PATH" "HOME=$HOME" "$(command -v node)" .github/trial/trial.mjs far "${{ matrix.pair }}" ${{ matrix.who }}
+        run: |
+          export -p > "$RUNNER_TEMP/own"
+          sudo ip netns exec hard setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups bash -c '. "$0"; exec node .github/trial/trial.mjs "$@"' "$RUNNER_TEMP/own" far "${{ matrix.pair }}" ${{ matrix.who }}
       - if: ${{ !matrix.hard }}
         run: node .github/trial/trial.mjs far "${{ matrix.pair }}" ${{ matrix.who }}

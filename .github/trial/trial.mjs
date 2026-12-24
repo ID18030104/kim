@@ -129,7 +129,9 @@ const command = windows ? '& "$HOME\\.kim\\app\\kim.cmd"' : '"$HOME/.kim/app/kim
 /** What is online is what this commit holds: the site takes a minute to follow. */
 async function online() {
   const file = windows ? 'i.ps1' : 'i.sh';
-  const here = fs.readFileSync(path.join(process.env.GITHUB_WORKSPACE, file), 'utf8').replaceAll('\r\n', '\n');
+  const own = path.join(process.env.GITHUB_WORKSPACE, file);
+  if (!fs.existsSync(own)) return say('what is online is tried, whatever this commit holds');
+  const here = fs.readFileSync(own, 'utf8').replaceAll('\r\n', '\n');
   for (let i = 0; i < 60; i += 1) { const r = await fetch(`${SITE}${file}?${Date.now()}`).catch(() => null); if (r?.ok && (await r.text()).replaceAll('\r\n', '\n') === here) return say(`online: ${/kim-[0-9a-f]{12}\.tgz/.exec(here)?.[0]}`); await pause(10_000); }
   throw new Error('the site did not follow this commit');
 }
