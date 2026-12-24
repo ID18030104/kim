@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm install --prefix "$TRIAL_PTY" node-pty@1.1.0
+      - run: npm install --prefix "$TRIAL_PTY" node-pty@1.1.0 && chmod +x "$TRIAL_PTY"/node_modules/node-pty/prebuilds/*/spawn-helper
         shell: bash
       - run: node .github/trial/trial.mjs one ${{ matrix.way }}
   far:
@@ -51,6 +51,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm install --prefix "$TRIAL_PTY" node-pty@1.1.0
+      - run: npm install --prefix "$TRIAL_PTY" node-pty@1.1.0 && chmod +x "$TRIAL_PTY"/node_modules/node-pty/prebuilds/*/spawn-helper
         shell: bash
       - run: node .github/trial/trial.mjs far "${{ matrix.pair }}" ${{ matrix.who }}

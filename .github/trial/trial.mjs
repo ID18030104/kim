@@ -111,7 +111,8 @@ async function terminal(line, { bare = true, seconds = 240, shell = path.join(PO
   const [file, args] = windows ? [shell, ['-NoLogo', '-NoProfile', '-ExecutionPolicy', policy, '-Command', line]] : ['/bin/sh', ['-c', line]];
   const p = pty.spawn(file, args, { cwd: home, env: env(bare), cols: 200, rows: 60 });
   let text = '';
-  p.onData((d) => { text += d; });
+  // What they are asked there: they keep their computer as it is, and go when they said so.
+  p.onData((d) => { text += d; if (/\(yes\/no\)\s*$/.test(plain(d))) p.write(/uninstall/.test(line) ? 'yes\r' : 'no\r'); });
   const code = await Promise.race([new Promise((resolve) => { p.onExit((e) => resolve(e.exitCode)); }), pause(seconds * 1000).then(() => 'still there')]);
   await pause(300);
   text = plain(text);
@@ -181,6 +182,8 @@ async function one() {
     await setUp(`${command} window --home "$HOME/kim-ben"`, ben);
     await ben.sees('Get my link');
     await ana.press('getlink');
+    // The KIM of npm may still be the one of before, that asks for this.
+    if (npm) await ana.until(`(() => { const b = [...document.querySelectorAll('#page button')].find((x) => x.innerText.trim() === 'Ask them'); if (b) b.click(); return Boolean(b || document.querySelector('.linkbox')); })()`, 30);
     const link = await ana.until('document.querySelector(".linkbox code")?.innerText', 90);
     await ben.press('paste'); await ben.type(`https://${link}`); await ben.enter();
     const [hers, his] = [await ana.number(60), await ben.number(60)];
