@@ -43,7 +43,7 @@ jobs:
           - { pair: linux to windows, who: ana, os: ubuntu-latest }
           - { pair: linux to windows, who: ben, os: windows-latest }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 70
     env:
       GITHUB_TOKEN: ${{ github.token }}
       TRIAL_PTY: ${{ github.workspace }}/../pty

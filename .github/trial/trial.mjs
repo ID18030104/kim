@@ -41,7 +41,7 @@ async function github(at, method = 'GET', body = undefined) {
 }
 const tell = (name, text, conclusion = 'neutral') => github('check-runs', 'POST', { name, head_sha: sha, external_id: `${run}.${attempt}`, status: 'completed', conclusion, output: { title: name, summary: 'See the text.', text } });
 async function hear(name, seconds = 240) {
-  for (const end = Date.now() + seconds * 1000; Date.now() < end; await pause(4000)) {
+  for (const from = Date.now(); Date.now() < from + seconds * 1000; await pause(Date.now() - from > 60_000 ? 20_000 : 4000)) {
     const { check_runs: all } = await github(`commits/${sha}/check-runs?check_name=${encodeURIComponent(name)}&filter=all`);
     const it = all.find((c) => c.external_id === `${run}.${attempt}`);
     if (it) return it.output.text;
@@ -133,17 +133,63 @@ async function online() {
   for (let i = 0; i < 60; i += 1) { const r = await fetch(`${SITE}${file}?${Date.now()}`).catch(() => null); if (r?.ok && (await r.text()).replaceAll('\r\n', '\n') === here) return say(`online: ${/kim-[0-9a-f]{12}\.tgz/.exec(here)?.[0]}`); await pause(10_000); }
   throw new Error('the site did not follow this commit');
 }
-/** What the way out does to a call: the same port for two that are called, or another each time. */
-async function wayOut() {
-  const s = dgram.createSocket('udp4');
+/** Where the world sees this socket, asked of two. */
+async function seenAt(s) {
   const found = [];
-  s.on('message', (m) => { for (let i = 20; i + 4 <= m.length;) { const [t, l] = [m.readUInt16BE(i), m.readUInt16BE(i + 2)]; if (t === 0x20) found.push(m.readUInt16BE(i + 6) ^ 0x2112); i += 4 + l + (-l & 3); } });
-  await new Promise((resolve) => { s.bind(0, () => resolve()); });
+  const take = (m) => { if (m.length < 20 || m.readUInt32BE(4) !== 0x2112A442) return; for (let i = 20; i + 4 <= m.length;) { const [t, l] = [m.readUInt16BE(i), m.readUInt16BE(i + 2)]; if (t === 0x20) found.push({ host: [...m.subarray(i + 8, i + 12)].map((b, j) => b ^ [0x21, 0x12, 0xA4, 0x42][j]).join('.'), port: m.readUInt16BE(i + 6) ^ 0x2112 }); i += 4 + l + (-l & 3); } };
+  s.on('message', take);
   for (const [host, port] of [['stun.cloudflare.com', 3478], ['stun.l.google.com', 19302]]) { const m = Buffer.alloc(20); m.writeUInt16BE(1, 0); m.writeUInt32BE(0x2112A442, 4); crypto.getRandomValues(m.subarray(8)); s.send(m, port, host, () => {}); }
   await pause(3000);
-  const own = s.address().port;
+  s.off('message', take);
+  return found;
+}
+const bound = async () => { const s = dgram.createSocket('udp4'); s.on('error', () => {}); await new Promise((resolve) => { s.bind(0, () => resolve()); }); return s; };
+/** What the way out does to a call: the same port for two that are called, or another each time. */
+async function wayOut() {
+  const s = await bound();
+  const [own, found] = [s.address().port, (await seenAt(s)).map((x) => x.port)];
   s.close();
   return found.length < 2 ? `seen by ${found.length} of 2: what comes back by UDP is stopped` : found[0] === found[1] ? `one port for all (${found[0] === own ? 'its own' : 'another'}): others can call back` : 'another port for each one that is called: nobody can call back';
+}
+
+/** Without KIM: what passes between these two machines, when both call at once; and when one has many doors, and the other knocks at random. */
+async function bare(who, send, get) {
+  const s = await bound();
+  const mine = await seenAt(s);
+  await send('where', JSON.stringify({ at: Date.now(), seen: mine }));
+  const theirs = JSON.parse(await get('where', 600));
+  const [me, them] = [mine[0], theirs.seen[0]];
+  say(`seen at ${mine.map((x) => `${x.host}:${x.port}`).join(' and ')}; they are at ${theirs.seen.map((x) => `${x.host}:${x.port}`).join(' and ')}`);
+  if (!me || !them) return;
+  const from = Math.ceil((Math.max(Date.now(), theirs.at) + 12_000) / 20_000) * 20_000;
+  const till = (n) => pause(Math.max(0, from + n * 1000 - Date.now()));
+  let came = new Map();
+  const word = (door) => (m, r) => { if (m.toString() === 'kim-trial') { const k = `${r.address}:${r.port}${door ? ' by a door' : ''}`; came.set(k, (came.get(k) ?? 0) + 1); } };
+  s.on('message', word(false));
+  const knock = (x, port, host) => { try { x.send('kim-trial', port, host, () => {}); } catch { /* closed */ } };
+  const hold = setInterval(() => knock(s, 9, them.host), 5000);
+  const told = (what) => { say(`${what}: ${came.size ? [...came].slice(0, 4).map(([k, n]) => `${n} from ${k}`).join(', ') : 'nothing came'}`); came = new Map(); };
+  await till(0);
+  for (let i = 0; i < 60; i += 1) { knock(s, them.port, them.host); await pause(200); }
+  await till(15);
+  told('both call at once');
+  for (const [i, opens] of ['ana', 'ben'].entries()) {
+    const start = 20 + i * 40;
+    const doors = [];
+    if (who === opens) for (let k = 0; k < 256; k += 1) { const d = await bound(); d.on('message', word(true)); d.on('message', (_, r) => knock(d, r.port, r.address)); doors.push(d); }
+    await till(start);
+    for (let k = 0; k < 300; k += 1) {
+      if (who === opens) { if (k % 100 === 0) for (const d of doors) knock(d, them.port, them.host); } else for (let j = 0; j < 5; j += 1) knock(s, 1024 + Math.floor(Math.random() * 64_000), them.host);
+      await pause(100);
+    }
+    await till(start + 36);
+    told(`${opens === who ? 'our' : 'their'} 256 doors`);
+    for (const d of doors) d.close();
+  }
+  clearInterval(hold);
+  const after = await seenAt(s);
+  say(`seen afterwards at ${after.map((x) => `${x.host}:${x.port}`).join(' and ')}`);
+  s.close();
 }
 
 // --- What is lived ----------------------------------------------------------------------------------
@@ -183,6 +229,7 @@ async function one() {
     await ben.sees('Get my link');
     await ana.press('getlink');
     // The KIM of npm may still be the one of before, that asks for this.
+    if (npm) await pause(1500); // what has just come takes no press
     if (npm) await ana.until(`(() => { const b = [...document.querySelectorAll('#page button')].find((x) => x.innerText.trim() === 'Ask them'); if (b) b.click(); return Boolean(b || document.querySelector('.linkbox')); })()`, 30);
     const link = await ana.until('document.querySelector(".linkbox code")?.innerText', 90);
     await ben.press('paste'); await ben.type(`https://${link}`); await ben.enter();
@@ -203,6 +250,10 @@ async function far() {
   const get = (k, seconds) => hear(`trial ${pair}: ${them} says ${k}`, seconds);
   await online();
   say(`the way out of this machine: ${await wayOut()}`);
+  // A Mac is waited for, sometimes for long.
+  await send('here', 'yes');
+  await get('here', 3000);
+  await bare(who, send, get);
   const b = await browse();
   const p = await b.page();
   try {
