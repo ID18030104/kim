@@ -152,6 +152,8 @@ async function wayOut() {
   return found.length < 2 ? `seen by ${found.length} of 2: what comes back by UDP is stopped` : found[0] === found[1] ? `one port for all (${found[0] === own ? 'its own' : 'another'}): others can call back` : 'another port for each one that is called: nobody can call back';
 }
 
+/** Two networks that let nothing of the other through: KIM can only say so. */
+let walled = false;
 /** Without KIM: what passes between these two machines, when both call at once; and when one has many doors, and the other knocks at random. */
 async function bare(who, send, get) {
   const s = await bound();
@@ -160,11 +162,11 @@ async function bare(who, send, get) {
   const theirs = JSON.parse(await get('where', 600));
   const [me, them] = [mine[0], theirs.seen[0]];
   say(`seen at ${mine.map((x) => `${x.host}:${x.port}`).join(' and ')}; they are at ${theirs.seen.map((x) => `${x.host}:${x.port}`).join(' and ')}`);
-  if (!me || !them) return;
+  if (!me || !them) return true;
   const from = Math.ceil((Math.max(Date.now(), theirs.at) + 12_000) / 20_000) * 20_000;
   const till = (n) => pause(Math.max(0, from + n * 1000 - Date.now()));
-  let came = new Map();
-  const word = (door) => (m, r) => { if (m.toString() === 'kim-trial') { const k = `${r.address}:${r.port}${door ? ' by a door' : ''}`; came.set(k, (came.get(k) ?? 0) + 1); } };
+  let [came, all] = [new Map(), 0];
+  const word = (door) => (m, r) => { if (m.toString() === 'kim-trial') { const k = `${r.address}:${r.port}${door ? ' by a door' : ''}`; came.set(k, (came.get(k) ?? 0) + 1); all += 1; } };
   s.on('message', word(false));
   const knock = (x, port, host) => { try { x.send('kim-trial', port, host, () => {}); } catch { /* closed */ } };
   const hold = setInterval(() => knock(s, 9, them.host), 5000);
@@ -190,6 +192,8 @@ async function bare(who, send, get) {
   const after = await seenAt(s);
   say(`seen afterwards at ${after.map((x) => `${x.host}:${x.port}`).join(' and ')}`);
   s.close();
+  await send('came', String(all));
+  return all + Number(await get('came', 120)) > 0;
 }
 
 // --- What is lived ----------------------------------------------------------------------------------
@@ -253,7 +257,7 @@ async function far() {
   // A Mac is waited for, sometimes for long.
   await send('here', 'yes');
   await get('here', 3000);
-  await bare(who, send, get);
+  walled = !await bare(who, send, get);
   const b = await browse();
   const p = await b.page();
   try {
@@ -267,6 +271,7 @@ async function far() {
       const code = get('code', 300).catch(() => '');
       const first = await Promise.race([p.number(300).then(() => 'in'), code.then((c) => c || new Promise(() => {}))]);
       if (first !== 'in') { say(`Ben reads his code: ${first}`); await p.press('theyread'); await p.type(first); await p.enter(); }
+      if (walled) { await p.sees('did not find each other', 90); say(`KIM says:\n${await p.text()}`); }
     } else {
       const link = await get('link', 600);
       say(`the link: ${link.length} letters`);
@@ -276,6 +281,7 @@ async function far() {
       if (how === 'shut') throw new Error(`the door stayed shut:\n${await p.text()}`);
       if (how !== 'in') { say(`both ways in are closed: a code to read, ${((Date.now() - t) / 1000).toFixed(1)} s after the paste`); await send('code', how); }
     }
+    if (walled) { say('nothing passes between these two networks, with KIM or without'); return await takenOut(); }
     const mine = await p.number(120);
     await send('number', mine);
     const theirs = await get('number');
@@ -293,6 +299,6 @@ const title = what === 'one' ? `${os.platform()} ${os.arch()}, ${{ npm: 'npm cre
 let well = false;
 try { say(`${title}, ${os.release()}`); await (what === 'one' ? one : far)(); well = true; } catch (e) { say(e.stack ?? e); }
 try { const log = fs.readFileSync(path.join(kim, 'kim.log'), 'utf8').split('\n').filter((l) => /fault|error/i.test(l)); if (log.length) say(`its own notes:\n${log.slice(-15).join('\n')}`); } catch { /* it is gone, as it should be */ }
-say(well ? 'ALL WELL' : 'NOT WELL');
-await tell(`result: ${title}`, `\`\`\`\n${lines.join('\n').slice(-60_000)}\n\`\`\``, well ? 'success' : 'failure');
+say(!well ? 'NOT WELL' : walled ? 'THESE TWO CANNOT MEET, AND KIM SAYS SO' : 'ALL WELL');
+await tell(`result: ${title}`, `\`\`\`\n${lines.join('\n').slice(-60_000)}\n\`\`\``, !well ? 'failure' : walled ? 'neutral' : 'success');
 process.exit(well ? 0 : 1);

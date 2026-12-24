@@ -36,10 +36,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { pair: mac to linux, who: ana, os: macos-latest }
-          - { pair: mac to linux, who: ben, os: ubuntu-latest }
-          - { pair: windows to mac, who: ana, os: windows-latest }
-          - { pair: windows to mac, who: ben, os: macos-latest }
+          # No Mac here: what GitHub puts around its Macs lets no call of another machine through, with KIM or without.
+          - { pair: hard linux to windows, who: ana, os: ubuntu-latest, hard: true }
+          - { pair: hard linux to windows, who: ben, os: windows-latest }
+          - { pair: windows to hard linux, who: ana, os: windows-latest }
+          - { pair: windows to hard linux, who: ben, os: ubuntu-latest, hard: true }
           - { pair: linux to windows, who: ana, os: ubuntu-latest }
           - { pair: linux to windows, who: ben, os: windows-latest }
     runs-on: ${{ matrix.os }}
@@ -53,4 +54,23 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --prefix "$TRIAL_PTY" node-pty@1.1.0 && chmod +x "$TRIAL_PTY"/node_modules/node-pty/prebuilds/*/spawn-helper
         shell: bash
-      - run: node .github/trial/trial.mjs far "${{ matrix.pair }}" ${{ matrix.who }}
+      # A home behind a router that gives another port to each one that is called: the kind that is hard to cross.
+      - if: matrix.hard
+        run: |
+          sudo ip netns add hard
+          sudo ip link add out type veth peer name in netns hard
+          sudo ip addr add 10.77.0.1/24 dev out
+          sudo ip link set out up
+          sudo ip netns exec hard ip addr add 10.77.0.2/24 dev in
+          sudo ip netns exec hard ip link set in up
+          sudo ip netns exec hard ip link set lo up
+          sudo ip netns exec hard ip route add default via 10.77.0.1
+          sudo sysctl -w net.ipv4.ip_forward=1
+          sudo iptables -I FORWARD -j ACCEPT
+          sudo iptables -t nat -A POSTROUTING -s 10.77.0.0/24 -j MASQUERADE --random-fully
+          sudo mkdir -p /etc/netns/hard
+          echo nameserver 1.1.1.1 | sudo tee /etc/netns/hard/resolv.conf
+      - if: matrix.hard
+        run: sudo -E ip netns exec hard setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups env "PATH=$PATH" "HOME=$HOME" "$(command -v node)" .github/trial/trial.mjs far "${{ matrix.pair }}" ${{ matrix.who }}
+      - if: ${{ !matrix.hard }}
+        run: node .github/trial/trial.mjs far "${{ matrix.pair }}" ${{ matrix.who }}
