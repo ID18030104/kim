@@ -1,0 +1,48 @@
+# KIM as people meet it, tried on machines that know nothing of it.
+name: Trial
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  checks: write
+concurrency:
+  group: trial
+  cancel-in-progress: true
+jobs:
+  one:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+        way: [line, npm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node .github/trial/trial.mjs one ${{ matrix.way }}
+  far:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { pair: mac to linux, who: ana, os: macos-latest }
+          - { pair: mac to linux, who: ben, os: ubuntu-latest }
+          - { pair: windows to mac, who: ana, os: windows-latest }
+          - { pair: windows to mac, who: ben, os: macos-latest }
+          - { pair: linux to windows, who: ana, os: ubuntu-latest }
+          - { pair: linux to windows, who: ben, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node .github/trial/trial.mjs far "${{ matrix.pair }}" ${{ matrix.who }}
