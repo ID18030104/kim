@@ -32,7 +32,7 @@ main() {
   printf '\n'
   node=$(command -v node 2>/dev/null || true)
   good "$node" || node=$own
-  if ! { good "$node" && [ -f "$kim/app/kim" ] && grep -q '"version": "1.0.0-draft.2.20261224104500"' "$kim/app/current.json" 2>/dev/null; }; then
+  if ! { good "$node" && [ -f "$kim/app/kim" ] && grep -q '"version": "1.0.0-draft.2.20261224112930"' "$kim/app/current.json" 2>/dev/null; }; then
     say 'KIM is being set up. A minute at most.' "KIM s'installe. Une minute au plus."
     mask=$(umask)
     umask 077
@@ -55,7 +55,7 @@ main() {
       node=$own
       good "$node" || stop 'Node.js does not start on this computer (https://nodejs.org)'
     fi
-    whole "https://id18030104.github.io/kim/kim-ba1286f4abfc.tgz" ba1286f4abfced078681a812e4f78ff714388e854e63b10638980ee9ac2def77 "$new/kim.tgz"
+    whole "https://id18030104.github.io/kim/kim-28ff87f091fb.tgz" 28ff87f091fbf08525bc55173be476f7e820372f3f2b4cf53117b539f99278ad "$new/kim.tgz"
     tar -xzf "$new/kim.tgz" -C "$new"
     "$node" "$new/package/cli.mjs" install --brief </dev/null || exit 1
     rm -rf "$new"

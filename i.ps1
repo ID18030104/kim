@@ -15,7 +15,7 @@
   function Say($en, $french) { if ($fr) { Write-Host "  $french" } else { Write-Host "  $en" } }
 
   $site = 'https://id18030104.github.io/kim/'
-  $version = '1.0.0-draft.2.20261224104500'
+  $version = '1.0.0-draft.2.20261224112930'
   $kim = Join-Path $env:USERPROFILE '.kim'
   $own = Join-Path $kim 'node\node.exe'
   $new = Join-Path $kim ('new-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -63,7 +63,7 @@
         if (-not (Test-Node $node)) { throw 'Node.js does not start on this computer.' }
       }
       $tgz = Join-Path $new 'kim.tgz'
-      Get-Whole "$($site)kim-ba1286f4abfc.tgz" 'ba1286f4abfced078681a812e4f78ff714388e854e63b10638980ee9ac2def77' $tgz
+      Get-Whole "$($site)kim-28ff87f091fb.tgz" '28ff87f091fbf08525bc55173be476f7e820372f3f2b4cf53117b539f99278ad' $tgz
       & $tar -xzf $tgz -C $new
       if ($LASTEXITCODE -ne 0) { throw 'The package could not be opened.' }
       & $node (Join-Path $new 'package\cli.mjs') install --brief
