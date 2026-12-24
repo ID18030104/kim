@@ -146,13 +146,13 @@ async function wayOut() {
 }
 
 // --- What is lived ----------------------------------------------------------------------------------
-async function setUp(line, o) {
+/** The line, and the window it opens before them: the terminal says that it is there. */
+async function setUp(line, page, o) {
   const t = Date.now();
-  const text = await terminal(line, o);
-  const url = await opened();
-  say(`the window opened ${((Date.now() - t) / 1000).toFixed(1)} s after the line`);
-  if (!/Its window is open/.test(text)) throw new Error('the terminal did not end well');
-  return url;
+  const words = terminal(line, o);
+  await page.go(await Promise.race([opened(), words.then(async (w) => { await pause(1500); throw new Error(`no window opened:\n${w}`); })]));
+  say(`the window is there ${((Date.now() - t) / 1000).toFixed(1)} s after the line`);
+  if (!/Its window is open/.test(await words)) throw new Error('the terminal did not end well');
 }
 async function answered(ana, ben, both) {
   if (ana) { await ana.type('Where does the quote stand?'); await ana.enter(); }
@@ -173,13 +173,12 @@ async function one() {
   const b = await browse();
   try {
     const ana = await b.page();
-    await ana.go(await setUp(npm ? 'npm create kim@latest' : LINE, npm ? { bare: false, policy: 'RemoteSigned' } : a1 === 'pwsh' ? { shell: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' } : {}));
+    await setUp(npm ? 'npm create kim@latest' : LINE, ana, npm ? { bare: false, policy: 'RemoteSigned' } : a1 === 'pwsh' ? { shell: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' } : {});
     await ana.sees('Get my link');
     if (!npm) say(`Node.js came with it: ${fs.existsSync(path.join(kim, 'node', windows ? 'node.exe' : 'node'))}`);
     await terminal(`${command} doctor`);
-    await terminal(`${command} window --home "$HOME/kim-ben"`);
     const ben = await b.page();
-    await ben.go(await opened());
+    await setUp(`${command} window --home "$HOME/kim-ben"`, ben);
     await ben.sees('Get my link');
     await ana.press('getlink');
     const link = await ana.until('document.querySelector(".linkbox code")?.innerText', 90);
@@ -204,7 +203,7 @@ async function far() {
   const b = await browse();
   const p = await b.page();
   try {
-    await p.go(await setUp(LINE));
+    await setUp(LINE, p);
     await p.sees('Get my link');
     await terminal(`${command} where`);
     if (who === 'ana') {

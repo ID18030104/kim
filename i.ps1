@@ -15,7 +15,7 @@
   function Say($en, $french) { if ($fr) { Write-Host "  $french" } else { Write-Host "  $en" } }
 
   $site = 'https://id18030104.github.io/kim/'
-  $version = '1.0.0-draft.2.20261224112930'
+  $version = '1.0.0-draft.2.20261224125814'
   $kim = Join-Path $env:USERPROFILE '.kim'
   $own = Join-Path $kim 'node\node.exe'
   $new = Join-Path $kim ('new-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -23,7 +23,10 @@
 
   function Get-Whole($url, $sum, $to) {
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $to
-    if ((Get-FileHash -LiteralPath $to -Algorithm SHA256).Hash -ne $sum) { Remove-Item -LiteralPath $to -Force; throw "$url : not the file that was expected" }
+    # Not Get-FileHash: it is missing in a Windows PowerShell that was started from PowerShell 7.
+    $bytes = [IO.File]::OpenRead($to)
+    try { $is = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($bytes)).Replace('-', '') } finally { $bytes.Dispose() }
+    if ($is -ne $sum) { Remove-Item -LiteralPath $to -Force; throw "$url : not the file that was expected" }
   }
   function Test-Node($file) {
     if (-not $file -or -not (Test-Path -LiteralPath $file)) { return $false }
@@ -63,7 +66,7 @@
         if (-not (Test-Node $node)) { throw 'Node.js does not start on this computer.' }
       }
       $tgz = Join-Path $new 'kim.tgz'
-      Get-Whole "$($site)kim-28ff87f091fb.tgz" '28ff87f091fbf08525bc55173be476f7e820372f3f2b4cf53117b539f99278ad' $tgz
+      Get-Whole "$($site)kim-ba3099b42eef.tgz" 'ba3099b42eefd9f71ba3ba7e55fa4e681fb282794de2ba606e9d9eb02873203a' $tgz
       & $tar -xzf $tgz -C $new
       if ($LASTEXITCODE -ne 0) { throw 'The package could not be opened.' }
       & $node (Join-Path $new 'package\cli.mjs') install --brief
