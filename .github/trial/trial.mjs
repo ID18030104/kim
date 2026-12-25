@@ -1,8 +1,9 @@
 // KIM as people meet it, on machines of GitHub that know nothing of it: the
 // public line is run, the window opens, and a browser does what a hand would.
 //
-//   node trial.mjs one line|npm|pwsh     one machine: set up without Node.js (or `npm create kim`), two
-//                                        KIMs side by side, a link, a question, its answer, all taken out
+//   node trial.mjs one line|npm|pwsh|old  one machine: set up without Node.js (or `npm create kim`, or beside
+//                                        a Node.js with known holes), two KIMs side by side, a link, a
+//                                        question, its answer, all taken out
 //   node trial.mjs far <pair> ana|ben    two machines that only the internet joins
 //
 // What was seen is written in the checks of the commit, for all to read. Two
@@ -10,7 +11,7 @@
 // It is for machines that are thrown away: it sets KIM up in the home of
 // whoever runs it, so it refuses to run anywhere else.
 
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import dgram from 'node:dgram';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -226,9 +227,17 @@ async function one() {
   const b = await browse();
   try {
     const ana = await b.page();
-    await setUp(npm ? 'npm create kim@latest' : LINE, ana, npm ? { bare: false, policy: 'RemoteSigned' } : a1 === 'pwsh' ? { shell: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' } : {});
+    await setUp(npm ? 'npm create kim@latest' : LINE, ana, npm ? { bare: false, policy: 'RemoteSigned' } : a1 === 'pwsh' ? { shell: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' } : a1 === 'old' ? { bare: false } : {});
     await ana.sees('Get my link');
-    if (!npm) say(`Node.js came with it: ${fs.existsSync(path.join(kim, 'node', windows ? 'node.exe' : 'node'))}`);
+    const { node, version, main } = JSON.parse(fs.readFileSync(path.join(kim, 'app', 'current.json'), 'utf8'));
+    say(`KIM ${version} runs on Node.js ${execFileSync(node, ['-p', 'process.versions.node'], { encoding: 'utf8' }).trim()}, ${node.startsWith(kim) ? 'its own' : 'the one of this machine'}; this machine has ${process.versions.node}`);
+    if (a1 === 'old' && !node.startsWith(kim)) throw new Error('KIM runs on a Node.js with known holes');
+    if (process.platform === 'darwin' && !npm) {
+      // What somebody sent opens only after the question that macOS asks of whatever comes from outside.
+      const { keepFile } = await import(pathToFileURL(path.join(kim, 'app', 'versions', version, path.dirname(main), 'node', 'folders.mjs')).href);
+      const file = keepFile(fs.mkdtempSync(path.join(os.tmpdir(), 'mark-')), 'Ben', { name: 'a.command', sha256: '' }, Buffer.from('x'));
+      say(`the mark of a file that came: ${execFileSync('/usr/bin/xattr', ['-p', 'com.apple.quarantine', file], { encoding: 'utf8' }).trim()}`);
+    }
     await terminal(`${command} doctor`);
     const ben = await b.page();
     await setUp(`${command} window --home "$HOME/kim-ben"`, ben);
@@ -297,7 +306,7 @@ async function far() {
   } catch (e) { say(`The window says:\n${await p.text().catch(() => '?')}`); throw e; } finally { b.close(); }
 }
 
-const title = what === 'one' ? `${os.platform()} ${os.arch()}, ${{ npm: 'npm create kim', pwsh: 'the public line in PowerShell 7' }[a1] ?? 'the public line'}` : `${a1}, ${a2} (${os.platform()} ${os.arch()})`;
+const title = what === 'one' ? `${os.platform()} ${os.arch()}, ${{ npm: 'npm create kim', pwsh: 'the public line in PowerShell 7', old: 'the public line beside an old Node.js' }[a1] ?? 'the public line'}` : `${a1}, ${a2} (${os.platform()} ${os.arch()})`;
 let well = false;
 try { say(`${title}, ${os.release()}`); await (what === 'one' ? one : far)(); well = true; } catch (e) { say(e.stack ?? e); }
 try { const log = fs.readFileSync(path.join(kim, 'kim.log'), 'utf8').split('\n').filter((l) => /fault|error/i.test(l)); if (log.length) say(`its own notes:\n${log.slice(-15).join('\n')}`); } catch { /* it is gone, as it should be */ }

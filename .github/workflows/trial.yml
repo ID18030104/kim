@@ -19,18 +19,24 @@ jobs:
         way: [line, npm]
         include:
           - { os: windows-latest, way: pwsh }
+          # A Node.js with known holes is there: KIM must bring its own, and leave that one alone.
+          - { os: windows-latest, way: old, node: 22.14.0 }
+          - { os: ubuntu-latest, way: old, node: 22.14.0 }
+          - { os: macos-latest, way: old, node: 22.14.0 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
-      GITHUB_TOKEN: ${{ github.token }}
       TRIAL_PTY: ${{ github.workspace }}/../pty
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install --prefix "$TRIAL_PTY" node-pty@1.1.0 && chmod +x "$TRIAL_PTY"/node_modules/node-pty/prebuilds/*/spawn-helper
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '${{ matrix.node || 22 }}' }
+      # A terminal, by a program of others: exactly the one of the lock file, and without the token.
+      - run: mkdir -p "$TRIAL_PTY" && cp .github/trial/package*.json "$TRIAL_PTY" && npm ci --prefix "$TRIAL_PTY" && chmod +x "$TRIAL_PTY"/node_modules/node-pty/prebuilds/*/spawn-helper
         shell: bash
       - run: node .github/trial/trial.mjs one ${{ matrix.way }}
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
   far:
     strategy:
       fail-fast: false
@@ -46,13 +52,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 70
     env:
-      GITHUB_TOKEN: ${{ github.token }}
       TRIAL_PTY: ${{ github.workspace }}/../pty
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
-      - run: npm install --prefix "$TRIAL_PTY" node-pty@1.1.0 && chmod +x "$TRIAL_PTY"/node_modules/node-pty/prebuilds/*/spawn-helper
+      # A terminal, by a program of others: exactly the one of the lock file, and without the token.
+      - run: mkdir -p "$TRIAL_PTY" && cp .github/trial/package*.json "$TRIAL_PTY" && npm ci --prefix "$TRIAL_PTY" && chmod +x "$TRIAL_PTY"/node_modules/node-pty/prebuilds/*/spawn-helper
         shell: bash
       # A home behind a router that gives another port to each one that is called: the kind that is hard to cross.
       - if: matrix.hard
@@ -71,8 +78,10 @@ jobs:
           sudo mkdir -p /etc/netns/hard
           echo nameserver 1.1.1.1 | sudo tee /etc/netns/hard/resolv.conf
       - if: matrix.hard
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
         run: |
           export -p > "$RUNNER_TEMP/own"
           sudo ip netns exec hard setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups bash -c '. "$0"; exec node .github/trial/trial.mjs "$@"' "$RUNNER_TEMP/own" far "${{ matrix.pair }}" ${{ matrix.who }}
       - if: ${{ !matrix.hard }}
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
         run: node .github/trial/trial.mjs far "${{ matrix.pair }}" ${{ matrix.who }}

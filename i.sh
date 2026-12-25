@@ -2,7 +2,7 @@
 # KIM for macOS and Linux. The page of an invitation gives a line that runs this:
 #   curl -fsSL https://id18030104.github.io/kim/i.sh | sh -s '<code>'
 # It asks for no rights, changes no profile, and puts everything in ~/.kim:
-# KIM, and Node.js when this computer has none (22 or later). Each file is
+# KIM, and Node.js when this computer has none, or one with known holes. Each file is
 # compared with the fingerprint written here before anything of it runs.
 # To take it all out: ~/.kim/app/kim uninstall
 # Only what every sh has, and the tools of macOS too: its grep counts to 255.
@@ -17,7 +17,15 @@ main() {
   stop() { say "KIM could not be set up: $1" "KIM n'a pas pu s'installer : $1"; exit 1; }
   sum() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
   whole() { curl -fsSL "$1" -o "$3" || stop "$1"; [ "$(sum "$3")" = "$2" ] || stop "$1: not the file that was expected"; }
-  good() { [ -n "$1" ] && [ -x "$1" ] && "$1" -e 'process.exit(process.versions.node.split(".")[0] >= 22 ? 0 : 1)' >/dev/null 2>&1; }
+  # The lines of Node.js that still get corrections, each from its last one. A line from after them is believed.
+  good() {
+    [ -n "$1" ] && [ -x "$1" ] && "$1" -e '
+      var cut = function (x) { return x.split(".").map(Number); };
+      var v = cut(process.versions.node), all = "22.24.0 24.24.0 26.15.1".split(" ").map(cut);
+      var l = all.filter(function (x) { return x[0] === v[0]; })[0];
+      var after = l ? v[1] - l[1] || v[2] - l[2] : v[0] - all[all.length - 1][0] - 1;
+      process.exit(v.length === 3 && v.every(isFinite) && after >= 0 ? 0 : 1);' >/dev/null 2>&1
+  }
 
   # What the page gave: letters, digits and addresses. Anything else is not of KIM.
   case $code in
@@ -32,7 +40,7 @@ main() {
   printf '\n'
   node=$(command -v node 2>/dev/null || true)
   good "$node" || node=$own
-  if ! { good "$node" && [ -f "$kim/app/kim" ] && grep -q '"version": "1.0.0-draft.2.20261224203743"' "$kim/app/current.json" 2>/dev/null; }; then
+  if ! { good "$node" && [ -f "$kim/app/kim" ] && grep -q '"version": "1.0.0-draft.3.20261225084531"' "$kim/app/current.json" 2>/dev/null; }; then
     say 'KIM is being set up. A minute at most.' "KIM s'installe. Une minute au plus."
     mask=$(umask)
     umask 077
@@ -45,17 +53,17 @@ main() {
         Darwin-x86_64) name=darwin-x64; is=584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272 ;;
         Linux-x86_64) name=linux-x64; is=dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937 ;;
         Linux-aarch64 | Linux-arm64) name=linux-arm64; is=b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8 ;;
-        *) stop "$(uname -sm)" ;;
+        *) stop "it needs Node.js 24.24.0 or later (https://nodejs.org), and there is none to bring for $(uname -sm)" ;;
       esac
       whole "https://nodejs.org/dist/v24.24.0/node-v24.24.0-$name.tar.gz" "$is" "$new/node.tgz"
       # One file of it is enough.
       tar -xzf "$new/node.tgz" -C "$new" "node-v24.24.0-$name/bin/node"
+      good "$new/node-v24.24.0-$name/bin/node" || stop 'Node.js does not start on this computer (https://nodejs.org)'
       mkdir -p "$kim/node"
       mv -f "$new/node-v24.24.0-$name/bin/node" "$own"
       node=$own
-      good "$node" || stop 'Node.js does not start on this computer (https://nodejs.org)'
     fi
-    whole "https://id18030104.github.io/kim/kim-f0da872ecf37.tgz" f0da872ecf37c32fabe6c4dcf3ad978a86a2e6a7264bfc901fcd46a07446c949 "$new/kim.tgz"
+    whole "https://id18030104.github.io/kim/kim-0caca1719739.tgz" 0caca171973977a1979dc4911120d8bcafb770b4ae33d6b300fc8481598b55b1 "$new/kim.tgz"
     tar -xzf "$new/kim.tgz" -C "$new"
     "$node" "$new/package/cli.mjs" install --brief </dev/null || exit 1
     rm -rf "$new"

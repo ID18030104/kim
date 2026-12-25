@@ -1,7 +1,7 @@
 # KIM for Windows. The page of an invitation gives a line that runs this:
 #   $kim='<code>'; irm https://id18030104.github.io/kim/i.ps1 | iex
 # It asks for no rights, changes no PATH, and puts everything in ~\.kim:
-# KIM, and Node.js when this computer has none (22 or later). Each file is
+# KIM, and Node.js when this computer has none, or one with known holes. Each file is
 # compared with the fingerprint written here before anything of it runs.
 # To take it all out: ~\.kim\app\kim uninstall
 
@@ -15,7 +15,7 @@
   function Say($en, $french) { if ($fr) { Write-Host "  $french" } else { Write-Host "  $en" } }
 
   $site = 'https://id18030104.github.io/kim/'
-  $version = '1.0.0-draft.2.20261224203743'
+  $version = '1.0.0-draft.3.20261225084531'
   $kim = Join-Path $env:USERPROFILE '.kim'
   $own = Join-Path $kim 'node\node.exe'
   $new = Join-Path $kim ('new-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -28,14 +28,19 @@
     try { $is = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($bytes)).Replace('-', '') } finally { $bytes.Dispose() }
     if ($is -ne $sum) { Remove-Item -LiteralPath $to -Force; throw "$url : not the file that was expected" }
   }
+  # The lines of Node.js that still get corrections, each from its last one. A line from after them is believed.
+  $lines = '22.24.0 24.24.0 26.15.1'.Split(' ') | ForEach-Object { [version]$_ }
   function Test-Node($file) {
     if (-not $file -or -not (Test-Path -LiteralPath $file)) { return $false }
     try { $v = & $file -p 'process.versions.node' 2>$null } catch { return $false }
-    return ($v -match '^(\d+)\.') -and ([int]$Matches[1] -ge 22)
+    if ($v -notmatch '^\d+\.\d+\.\d+$') { return $false }
+    $v = [version]$v
+    foreach ($l in $lines) { if ($l.Major -eq $v.Major) { return $v -ge $l } }
+    return $v.Major -gt $lines[-1].Major
   }
 
   # What the page gave: letters, digits and addresses. Anything else is not of KIM.
-  if ($code -and $code -notmatch '^[0-9A-Za-z-]{8,60}@[0-9A-Fa-fudp.:,\[\]]{3,440}$') { Say 'This is not an invitation of KIM.' "Ceci n'est pas une invitation de KIM."; return }
+  if ($code -and $code -notmatch '^[0-9A-Za-z][0-9A-Za-z-]{7,59}@[0-9A-Fa-fudp.:,\[\]]{3,440}$') { Say 'This is not an invitation of KIM.' "Ceci n'est pas une invitation de KIM."; return }
   if (-not (Test-Path -LiteralPath $tar)) { Say 'KIM needs Windows 10 (2018) or later.' 'KIM demande Windows 10 (2018) ou plus.'; return }
 
   try {
@@ -58,15 +63,16 @@
         # One file of it is enough.
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $all = [IO.Compression.ZipFile]::OpenRead($zip)
-        try {
-          New-Item -ItemType Directory -Force -Path (Split-Path $own) | Out-Null
-          [IO.Compression.ZipFileExtensions]::ExtractToFile($all.GetEntry("$name/node.exe"), $own, $true)
-        } finally { $all.Dispose() }
+        try { [IO.Compression.ZipFileExtensions]::ExtractToFile($all.GetEntry("$name/node.exe"), (Join-Path $new 'node.exe'), $true) } finally { $all.Dispose() }
+        if (-not (Test-Node (Join-Path $new 'node.exe'))) { throw 'Node.js does not start on this computer.' }
+        New-Item -ItemType Directory -Force -Path (Split-Path $own) | Out-Null
+        # The one before may be running: Windows lets it be moved aside, and KIM sweeps it later.
+        if (Test-Path -LiteralPath $own) { Move-Item -LiteralPath $own -Destination (Join-Path (Split-Path $own) ('old-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))) }
+        Move-Item -LiteralPath (Join-Path $new 'node.exe') -Destination $own
         $node = $own
-        if (-not (Test-Node $node)) { throw 'Node.js does not start on this computer.' }
       }
       $tgz = Join-Path $new 'kim.tgz'
-      Get-Whole "$($site)kim-f0da872ecf37.tgz" 'f0da872ecf37c32fabe6c4dcf3ad978a86a2e6a7264bfc901fcd46a07446c949' $tgz
+      Get-Whole "$($site)kim-0caca1719739.tgz" '0caca171973977a1979dc4911120d8bcafb770b4ae33d6b300fc8481598b55b1' $tgz
       & $tar -xzf $tgz -C $new
       if ($LASTEXITCODE -ne 0) { throw 'The package could not be opened.' }
       & $node (Join-Path $new 'package\cli.mjs') install --brief
@@ -81,3 +87,5 @@
   if ($code) { & $node (Join-Path $kim 'app\kim.mjs') join $code }
   else { & $node (Join-Path $kim 'app\kim.mjs') window }
 } $kim
+# This window stays open: the next line that is pasted in it must not find this invitation again.
+Remove-Variable kim -ErrorAction Ignore
