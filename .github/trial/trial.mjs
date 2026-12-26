@@ -297,7 +297,8 @@ async function far() {
     await send('number', mine);
     const theirs = await get('number');
     await p.press('told'); await p.type(theirs);
-    await p.sees('agent anything.', 120);
+    // Ana asks at once: her question may be there before he was seen to be free to ask.
+    await p.until('/agent anything\\.|Where does the quote stand\\?/.test(document.body.innerText)', 120);
     say('linked, from one machine to the other');
     await answered(who === 'ana' ? p : null, who === 'ben' ? p : null, false);
     await send('done', 'yes');
