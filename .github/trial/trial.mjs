@@ -208,6 +208,11 @@ async function setUp(line, page, o) {
   say(`the window is there ${((Date.now() - t) / 1000).toFixed(1)} s after the line`);
   if (!/Its window is open/.test(await words)) throw new Error('the terminal did not end well');
 }
+/** Both live on this machine, under one name: KIM asks whose computer the other is. The one of before did not. */
+async function linked(p) {
+  if (await p.until(`document.querySelector('#page [data-do="notmine"]') ? 'asks' : document.body.innerText.includes('agent anything.') && 'linked'`) === 'asks') await p.press('notmine');
+  await p.sees('agent anything.');
+}
 async function answered(ana, ben, both) {
   if (ana) { await ana.type('Where does the quote stand?'); await ana.enter(); }
   if (ben) { await ben.sees('Where does the quote stand?', 60); await ben.press('write'); await ben.type('Sent this morning, 1,240 euros.'); await ben.press('submit'); await ben.sees('Sent to', 30); }
@@ -250,7 +255,7 @@ async function one() {
     await ben.press('paste'); await ben.type(`https://${link}`); await ben.enter();
     const [hers, his] = [await ana.number(60), await ben.number(60)];
     await ana.press('told'); await ana.type(his); await ben.press('told'); await ben.type(hers);
-    await ana.sees('agent anything.'); await ben.sees('agent anything.');
+    await linked(ana); await linked(ben);
     say('linked');
     await answered(ana, ben, true);
     await terminal(`${command} stop --home "$HOME/kim-ben"`);
