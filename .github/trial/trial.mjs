@@ -56,7 +56,7 @@ async function browse() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'trial-'));
   const child = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--lang=en-US', '--window-size=1240,780', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
   const port = path.join(profile, 'DevToolsActivePort');
-  for (let i = 0; !fs.existsSync(port) || fs.readFileSync(port, 'utf8').split('\n').length < 2; i += 1) { if (i > 300) throw new Error('the browser does not start'); await pause(100); }
+  for (let i = 0; !fs.existsSync(port) || fs.readFileSync(port, 'utf8').split('\n').length < 2; i += 1) { if (i > 900) throw new Error('the browser does not start'); await pause(100); }
   const [n, where] = fs.readFileSync(port, 'utf8').split('\n');
   const ws = new WebSocket(`ws://127.0.0.1:${n}${where}`);
   await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });

@@ -23,6 +23,8 @@ jobs:
           - { os: windows-latest, way: old, node: 22.14.0 }
           - { os: ubuntu-latest, way: old, node: 22.14.0 }
           - { os: macos-latest, way: old, node: 22.14.0 }
+          # GitHub is short of the new Macs on some days: one of before says what a Mac does all the same.
+          - { os: macos-15-intel, way: line }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
