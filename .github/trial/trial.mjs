@@ -257,7 +257,7 @@ async function byApp(b, page) {
 /** What the system knows of KIM: an icon, and the addresses that begin with `kim:`. */
 const icons = () => (windows ? [path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'KIM.url')] : process.platform === 'darwin' ? [path.join(home, 'Applications', 'KIM.app', 'Contents', 'Info.plist')] : [path.join(home, '.local', 'share', 'applications', 'kim.desktop')]).filter((f) => fs.existsSync(f));
 async function byAddress() {
-  if (!icons().length) throw new Error('KIM is not among the programs of this computer');
+  if (!icons().length) throw new Error(`KIM is not among the programs of this computer: ${fs.readdirSync(path.join(kim, 'app')).filter((f) => f.endsWith('.json')).map((f) => JSON.stringify(JSON.parse(fs.readFileSync(path.join(kim, 'app', f), 'utf8')).icon)).join(' ')}`);
   if (process.platform === 'linux') return say(`its icon is there: ${icons()}`);
   const before = seen;
   const vars = ['NODE_OPTIONS', 'TRIAL_SCREEN'].map((k) => [k, env(true)[k]]);
