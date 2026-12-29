@@ -15,7 +15,7 @@
   function Say($en, $french) { if ($fr) { Write-Host "  $french" } else { Write-Host "  $en" } }
 
   $site = 'http://127.0.0.1:41999/kim/'
-  $version = '1.0.0-draft.3.20261229173026'
+  $version = '1.0.0-draft.3.20261229181112'
   $kim = Join-Path $env:USERPROFILE '.kim'
   $own = Join-Path $kim 'node\node.exe'
   $new = Join-Path $kim ('new-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -72,7 +72,7 @@
         $node = $own
       }
       $tgz = Join-Path $new 'kim.tgz'
-      Get-Whole "$($site)kim-4b28e8ca4b9e.tgz" '4b28e8ca4b9e1e6213ebbb5469b0ecea526cfc046daf5271b294b3b3da5d1e03' $tgz
+      Get-Whole "$($site)kim-44ed7ad02b9a.tgz" '44ed7ad02b9ab2e2610a562117079e5885862a8dd4a695c4197f4300d2a9d130' $tgz
       & $tar -xzf $tgz -C $new
       if ($LASTEXITCODE -ne 0) { throw 'The package could not be opened.' }
       & $node (Join-Path $new 'package\cli.mjs') install --brief

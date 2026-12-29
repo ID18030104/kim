@@ -40,7 +40,7 @@ main() {
   printf '\n'
   node=$(command -v node 2>/dev/null || true)
   good "$node" || node=$own
-  if ! { good "$node" && [ -f "$kim/app/kim" ] && grep -q '"version": "1.0.0-draft.3.20261229173026"' "$kim/app/current.json" 2>/dev/null; }; then
+  if ! { good "$node" && [ -f "$kim/app/kim" ] && grep -q '"version": "1.0.0-draft.3.20261229181112"' "$kim/app/current.json" 2>/dev/null; }; then
     say 'KIM is being set up. A minute at most.' "KIM s'installe. Une minute au plus."
     mask=$(umask)
     umask 077
@@ -63,7 +63,7 @@ main() {
       mv -f "$new/node-v24.24.0-$name/bin/node" "$own"
       node=$own
     fi
-    whole "http://127.0.0.1:41999/kim/kim-4b28e8ca4b9e.tgz" 4b28e8ca4b9e1e6213ebbb5469b0ecea526cfc046daf5271b294b3b3da5d1e03 "$new/kim.tgz"
+    whole "http://127.0.0.1:41999/kim/kim-44ed7ad02b9a.tgz" 44ed7ad02b9ab2e2610a562117079e5885862a8dd4a695c4197f4300d2a9d130 "$new/kim.tgz"
     tar -xzf "$new/kim.tgz" -C "$new"
     "$node" "$new/package/cli.mjs" install --brief </dev/null || exit 1
     rm -rf "$new"
