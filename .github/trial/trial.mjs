@@ -270,20 +270,20 @@ async function byAddress() {
   await opened().catch(() => { throw new Error('kim:open opened nothing'); });
   say(`kim:open: a window, ${((Date.now() - t) / 1000).toFixed(1)} s after; ${seen - before} opened`);
 }
-/** The first question, once. Claude: KIM fetches it where there is none, and opens its sign-in. `other`: whoever sits here answers. */
+/** The first question, once. Claude and ChatGPT: KIM fetches it where there is none, and opens its sign-in. `other`: whoever sits here answers. */
 async function whichAi(p, which = 'other') {
   // The one that npm gives may still be the one of before, that asked nothing.
   if (await p.until(`document.querySelector('#page [data-do="ai"]') ? 'asks' : document.body.innerText.includes('Get my link') && 'none'`, 60) === 'none') return;
   await p.press('ai', which);
   await p.sees('Get my link');
 }
-/** On a machine that has no Claude: it is fetched from npm, starts, and asks for a sign-in, that nobody here can give. */
-async function claudeCame(p) {
+/** On a machine that has no such AI: it is fetched from npm, passes the check, and asks for a sign-in, that nobody here can give. */
+async function came(p, which, name) {
   const t = Date.now();
-  const how = await p.until(`/Sign in to Claude on the page|sign in to Claude|signed out|could not/i.exec(document.body.innerText)?.[0]`, 400);
-  say(`its Claude, ${((Date.now() - t) / 1000).toFixed(1)} s after it was chosen: ${how}`);
-  if (/could not/.test(how)) throw new Error(`Claude did not come:\n${await p.text()}`);
-  const all = fs.existsSync(path.join(kim, 'claude')) ? fs.readdirSync(path.join(kim, 'claude'), { recursive: true }).map(String).filter((f) => /claude(?:\.exe)?$/.test(f)) : [];
+  const how = await p.until(`/Sign in to ${name} on the page|sign in to ${name}|signed out|could not|do not answer|does not answer/i.exec(document.body.innerText)?.[0]`, 400);
+  say(`its ${name}, ${((Date.now() - t) / 1000).toFixed(1)} s after it was chosen: ${how}`);
+  if (/ not/.test(how)) throw new Error(`${name} did not come:\n${await p.text()}`);
+  const all = fs.existsSync(path.join(kim, which)) ? fs.readdirSync(path.join(kim, which), { recursive: true }).map(String).filter((f) => new RegExp(`${which}(?:\\.exe)?$`).test(f)) : [];
   say(`kept by KIM: ${all.join(', ') || 'none: there was one here'}`);
 }
 /** Both live on this machine, under one name: KIM asks whose computer the other is. The one of before did not. */
@@ -321,7 +321,7 @@ async function one() {
     const ana = await b.page();
     const claude = app ? await byApp(b, ana) : null;
     if (!app) await setUp(npm ? 'npm create kim@latest' : LINE, ana, npm ? { bare: false, policy: 'RemoteSigned' } : a1 === 'pwsh' ? { shell: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' } : a1 === 'old' ? { bare: false } : {});
-    await whichAi(ana, app ? 'claude' : 'other');
+    await whichAi(ana, app ? 'claude' : a1 === 'line' ? 'codex' : 'other');
     const { node, version, main } = JSON.parse(fs.readFileSync(path.join(kim, 'app', 'current.json'), 'utf8'));
     say(`KIM ${version} runs on Node.js ${execFileSync(node, ['-p', 'process.versions.node'], { encoding: 'utf8' }).trim()}, ${node.startsWith(kim) ? 'its own' : 'the one of this machine'}; this machine has ${process.versions.node}`);
     if (a1 === 'old' && !node.startsWith(kim)) throw new Error('KIM runs on a Node.js with known holes');
@@ -335,7 +335,8 @@ async function one() {
     const ben = await b.page();
     await setUp(`${command} window --home "$HOME/kim-ben"`, ben);
     await whichAi(ben);
-    if (app) { await claudeCame(ana); await byAddress(); }
+    if (app) { await came(ana, 'claude', 'Claude'); await byAddress(); }
+    if (a1 === 'line') await came(ana, 'codex', 'ChatGPT');
     await ana.press('getlink');
     // The KIM of npm may still be the one of before, that asks for this.
     if (npm) await pause(1500); // what has just come takes no press
