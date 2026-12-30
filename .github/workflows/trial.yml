@@ -2,7 +2,7 @@
 name: Trial
 on:
   push:
-    branches: [main]
+    branches: [main, trial]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-latest, windows-latest, ubuntu-latest]
-        way: [line, npm]
+        way: [app, line, npm]
         include:
           - { os: windows-latest, way: pwsh }
           # A Node.js with known holes is there: KIM must bring its own, and leave that one alone.
@@ -25,6 +25,7 @@ jobs:
           - { os: macos-latest, way: old, node: 22.14.0 }
           # GitHub is short of the new Macs on some days: one of before says what a Mac does all the same.
           - { os: macos-15-intel, way: line }
+          - { os: macos-15-intel, way: app }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:

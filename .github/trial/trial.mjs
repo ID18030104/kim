@@ -1,19 +1,23 @@
 // KIM as people meet it, on machines of GitHub that know nothing of it: the
 // public line is run, the window opens, and a browser does what a hand would.
 //
-//   node trial.mjs one line|npm|pwsh|old  one machine: set up without Node.js (or `npm create kim`, or beside
-//                                        a Node.js with known holes), two KIMs side by side, a link, a
-//                                        question, its answer, all taken out
+//   node trial.mjs one app|line|npm|pwsh|old  one machine: set up without a terminal, by the file of the page
+//                                        (or by the line, or `npm create kim`, or beside a Node.js with
+//                                        known holes), two KIMs side by side, a link, a question, its
+//                                        answer, all taken out
 //   node trial.mjs far <pair> ana|ben    two machines that only the internet joins
 //
 // What was seen is written in the checks of the commit, for all to read. Two
 // machines pass each other there what two people would say on the phone.
+// What is online is tried; or, before it goes there, a site that lies in the
+// folder `try` of the commit, given by this program to its own machine.
 // It is for machines that are thrown away: it sets KIM up in the home of
 // whoever runs it, so it refuses to run anywhere else.
 
 import { execFileSync, spawn } from 'node:child_process';
 import dgram from 'node:dgram';
 import fs from 'node:fs';
+import http from 'node:http';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -21,7 +25,9 @@ import { pathToFileURL } from 'node:url';
 
 if (process.env.GITHUB_ACTIONS !== 'true') { console.error('Only on a machine of GitHub.'); process.exit(1); }
 const [what, a1, a2] = process.argv.slice(2);
-const SITE = 'https://id18030104.github.io/kim/';
+const TRY = path.join(process.env.GITHUB_WORKSPACE ?? '', 'try');
+const early = fs.existsSync(TRY);
+const SITE = early ? 'http://127.0.0.1:41999/kim/' : 'https://id18030104.github.io/kim/';
 const windows = process.platform === 'win32';
 const home = os.homedir();
 const kim = path.join(home, '.kim');
@@ -69,6 +75,8 @@ async function browse() {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const to = (method, params) => send(method, params, sessionId);
+    const files = fs.mkdtempSync(path.join(os.tmpdir(), 'files-'));
+    await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: files, browserContextId });
     await to('Page.enable');
     await to('Emulation.setFocusEmulationEnabled', { enabled: true });
     const p = {
@@ -80,8 +88,10 @@ async function browse() {
       text: () => p.run('document.body.innerText'),
       sees: (words, seconds) => p.until(`document.body.innerText.includes(${JSON.stringify(words)})`, seconds),
       async go(url) { await to('Page.navigate', { url }); await p.until('document.readyState === "complete"'); },
-      async press(act) {
-        const find = `document.querySelector('#page [data-do="${act}"]')`;
+      /** What was saved from there, once it is whole. */
+      async saved() { for (let i = 0; i < 300; i += 1) { const [f] = fs.readdirSync(files).filter((x) => !/\.(?:crdownload|tmp)$/.test(x) && !x.startsWith('.')); if (f) return path.join(files, f); await pause(200); } throw new Error('nothing was saved'); },
+      async press(act, arg = '') {
+        const find = `document.querySelector('#page [data-do="${act}"]${arg && `[data-arg="${arg}"]`}')`;
         await p.until(`Boolean(${find})`);
         await pause(700);
         const { x, y } = await p.run(`(() => { const b = ${find}; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
@@ -129,6 +139,11 @@ const LINE = windows ? `irm ${SITE}i.ps1 | iex` : `curl -fsSL ${SITE}i.sh | sh`;
 const command = windows ? '& "$HOME\\.kim\\app\\kim.cmd"' : '"$HOME/.kim/app/kim"';
 /** What is online is what this commit holds: the site takes a minute to follow. */
 async function online() {
+  if (early) {
+    const server = http.createServer((q, r) => { const f = path.join(TRY, String(q.url).slice(5) || 'index.html'); if (!/^\/kim\/[\w.-]*$/.test(String(q.url)) || !fs.existsSync(f)) return void r.writeHead(404).end(); r.setHeader('content-type', f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream').end(fs.readFileSync(f)); });
+    await new Promise((resolve) => { server.listen(41999, '127.0.0.1', () => resolve()); });
+    return say('what is tried is not online yet');
+  }
   const file = windows ? 'i.ps1' : 'i.sh';
   const own = path.join(process.env.GITHUB_WORKSPACE, file);
   if (!fs.existsSync(own)) return say('what is online is tried, whatever this commit holds');
@@ -208,6 +223,69 @@ async function setUp(line, page, o) {
   say(`the window is there ${((Date.now() - t) / 1000).toFixed(1)} s after the line`);
   if (!/Its window is open/.test(await words)) throw new Error('the terminal did not end well');
 }
+/**
+ * The way without a terminal: the button of the page, and what the Claude app does with the file that comes. The app
+ * itself is not here: its folder is, and it starts what the file says on a Node.js that is told to be inside it.
+ */
+async function byApp(b, page) {
+  const visit = await b.page();
+  await visit.go(SITE);
+  const t = Date.now();
+  // The app is made for Windows and Macs; elsewhere the page gives the line first.
+  if (process.platform === 'linux') await visit.run('document.querySelector(".home .way").click()');
+  await visit.run('document.querySelector(".stage .get").click()');
+  const file = await visit.saved();
+  const dir = path.join(...windows ? [process.env.APPDATA] : process.platform === 'darwin' ? [home, 'Library', 'Application Support'] : [home, '.config'], 'Claude', 'Claude Extensions', 'local.mcpb.kim.kim');
+  fs.mkdirSync(dir, { recursive: true });
+  if (process.platform === 'linux') execFileSync('unzip', ['-q', file, '-d', dir]); else execFileSync(windows ? path.join(system, 'tar.exe') : '/usr/bin/tar', ['-xf', file, '-C', dir]);
+  const p = spawn(process.execPath, [path.join(dir, JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')).server.entry_point)], { cwd: home, env: { ...env(true), ELECTRON_RUN_AS_NODE: '1' }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+  let [out, err] = ['', ''];
+  p.stdout.on('data', (d) => { out += d; });
+  p.stderr.on('data', (d) => { err += d; });
+  p.stdin.on('error', () => {});
+  const ask = (id, method, params = {}) => p.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+  ask(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'claude-ai', version: '1' } });
+  await page.go(await opened().catch((e) => { throw new Error(`${e.message}\n${out}\n${err}`); }));
+  say(`the window is there ${((Date.now() - t) / 1000).toFixed(1)} s after the button; ${path.basename(file)}, ${fs.statSync(file).size} bytes`);
+  // The tools of KIM itself have taken the place of the one that said to wait.
+  for (let i = 0; !out.includes('notifications/tools/list_changed'); i += 1) { if (i > 240) throw new Error(`it does not hand over:\n${out}\n${err}`); await pause(250); }
+  ask(2, 'tools/list');
+  for (let i = 0; !/"id":2,"result".*kim_ask/.test(out); i += 1) { if (i > 240) throw new Error(`no tools:\n${out}\n${err}`); await pause(250); }
+  say('the Claude app has the tools of KIM');
+  return { dir, end: async () => { p.stdin.end(); await pause(1500); } };
+}
+/** What the system knows of KIM: an icon, and the addresses that begin with `kim:`. */
+const icons = () => (windows ? [path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'KIM.url')] : process.platform === 'darwin' ? [path.join(home, 'Applications', 'KIM.app', 'Contents', 'Info.plist')] : [path.join(home, '.local', 'share', 'applications', 'kim.desktop')]).filter((f) => fs.existsSync(f));
+async function byAddress() {
+  if (!icons().length) throw new Error(`KIM is not among the programs of this computer: ${fs.readdirSync(path.join(kim, 'app')).filter((f) => f.endsWith('.json')).map((f) => JSON.stringify(JSON.parse(fs.readFileSync(path.join(kim, 'app', f), 'utf8')).icon)).join(' ')}`);
+  if (process.platform === 'linux') return say(`its icon is there: ${icons()}`);
+  const before = seen;
+  const vars = ['NODE_OPTIONS', 'TRIAL_SCREEN'].map((k) => [k, env(true)[k]]);
+  if (windows) execFileSync(path.join(system, 'cmd.exe'), ['/d', '/c', 'start', '""', 'kim:open'], { env: env(true), windowsVerbatimArguments: true });
+  else {
+    say(`the icon: ${execFileSync('/usr/bin/codesign', ['--verify', '--verbose=1', path.join(home, 'Applications', 'KIM.app')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })}ready to open`);
+    execFileSync('/usr/bin/open', [...vars.flatMap(([k, v]) => ['--env', `${k}=${v}`]), 'kim:open']);
+  }
+  const t = Date.now();
+  await opened().catch(() => { throw new Error('kim:open opened nothing'); });
+  say(`kim:open: a window, ${((Date.now() - t) / 1000).toFixed(1)} s after; ${seen - before} opened`);
+}
+/** The first question, once. Claude: KIM fetches it where there is none, and opens its sign-in. `other`: whoever sits here answers. */
+async function whichAi(p, which = 'other') {
+  // The one that npm gives may still be the one of before, that asked nothing.
+  if (await p.until(`document.querySelector('#page [data-do="ai"]') ? 'asks' : document.body.innerText.includes('Get my link') && 'none'`, 60) === 'none') return;
+  await p.press('ai', which);
+  await p.sees('Get my link');
+}
+/** On a machine that has no Claude: it is fetched from npm, starts, and asks for a sign-in, that nobody here can give. */
+async function claudeCame(p) {
+  const t = Date.now();
+  const how = await p.until(`/Sign in to Claude on the page|sign in to Claude|signed out|could not/i.exec(document.body.innerText)?.[0]`, 400);
+  say(`its Claude, ${((Date.now() - t) / 1000).toFixed(1)} s after it was chosen: ${how}`);
+  if (/could not/.test(how)) throw new Error(`Claude did not come:\n${await p.text()}`);
+  const all = fs.existsSync(path.join(kim, 'claude')) ? fs.readdirSync(path.join(kim, 'claude'), { recursive: true }).map(String).filter((f) => /claude(?:\.exe)?$/.test(f)) : [];
+  say(`kept by KIM: ${all.join(', ') || 'none: there was one here'}`);
+}
 /** Both live on this machine, under one name: KIM asks whose computer the other is. The one of before did not. */
 async function linked(p) {
   if (await p.until(`document.querySelector('#page [data-do="notmine"]') ? 'asks' : document.body.innerText.includes('agent anything.') && 'linked'`) === 'asks') await p.press('notmine');
@@ -215,7 +293,15 @@ async function linked(p) {
 }
 async function answered(ana, ben, both) {
   if (ana) { await ana.type('Where does the quote stand?'); await ana.enter(); }
-  if (ben) { await ben.sees('Where does the quote stand?', 60); await ben.press('write'); await ben.type('Sent this morning, 1,240 euros.'); await ben.press('submit'); await ben.sees('Sent to', 30); }
+  if (ben) {
+    await ben.sees('Where does the quote stand?', 60);
+    await pause(700); // what has just come takes no key yet
+    const before = await ben.run('Boolean(document.querySelector(\'#page [data-do="write"]\'))'); // the KIM of before asked first how to answer
+    if (before) await ben.press('write');
+    await ben.type('Sent this morning, 1,240 euros.');
+    if (before) await ben.press('submit'); else await ben.enter();
+    await ben.sees(before ? 'Sent to' : 'Sent this morning, 1,240 euros.', 30);
+  }
   if (ana) { await ana.sees('Sent this morning, 1,240 euros.', 60); say('asked, and answered'); }
   if (both) say(`Ana reads:\n${await ana.text()}`);
 }
@@ -223,17 +309,19 @@ async function takenOut() {
   await terminal(`${command} uninstall --sure --now`);
   for (let i = 0; i < 80 && fs.existsSync(kim); i += 1) await pause(250);
   if (fs.existsSync(kim)) throw new Error(`left behind: ${fs.readdirSync(kim)}`);
+  if (icons().length) throw new Error(`left behind: ${icons()}`);
   say('taken out: nothing of it is left');
 }
 
 async function one() {
-  const npm = a1 === 'npm';
+  const [npm, app] = [a1 === 'npm', a1 === 'app'];
   if (!npm) await online();
   const b = await browse();
   try {
     const ana = await b.page();
-    await setUp(npm ? 'npm create kim@latest' : LINE, ana, npm ? { bare: false, policy: 'RemoteSigned' } : a1 === 'pwsh' ? { shell: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' } : a1 === 'old' ? { bare: false } : {});
-    await ana.sees('Get my link');
+    const claude = app ? await byApp(b, ana) : null;
+    if (!app) await setUp(npm ? 'npm create kim@latest' : LINE, ana, npm ? { bare: false, policy: 'RemoteSigned' } : a1 === 'pwsh' ? { shell: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' } : a1 === 'old' ? { bare: false } : {});
+    await whichAi(ana, app ? 'claude' : 'other');
     const { node, version, main } = JSON.parse(fs.readFileSync(path.join(kim, 'app', 'current.json'), 'utf8'));
     say(`KIM ${version} runs on Node.js ${execFileSync(node, ['-p', 'process.versions.node'], { encoding: 'utf8' }).trim()}, ${node.startsWith(kim) ? 'its own' : 'the one of this machine'}; this machine has ${process.versions.node}`);
     if (a1 === 'old' && !node.startsWith(kim)) throw new Error('KIM runs on a Node.js with known holes');
@@ -246,19 +334,21 @@ async function one() {
     await terminal(`${command} doctor`);
     const ben = await b.page();
     await setUp(`${command} window --home "$HOME/kim-ben"`, ben);
-    await ben.sees('Get my link');
+    await whichAi(ben);
+    if (app) { await claudeCame(ana); await byAddress(); }
     await ana.press('getlink');
     // The KIM of npm may still be the one of before, that asks for this.
     if (npm) await pause(1500); // what has just come takes no press
     if (npm) await ana.until(`(() => { const b = [...document.querySelectorAll('#page button')].find((x) => x.innerText.trim() === 'Ask them'); if (b) b.click(); return Boolean(b || document.querySelector('.linkbox')); })()`, 30);
     const link = await ana.until('document.querySelector(".linkbox code")?.innerText', 90);
-    await ben.press('paste'); await ben.type(`https://${link}`); await ben.enter();
+    await ben.press('paste'); await ben.type(`${early ? 'http' : 'https'}://${link}`); await ben.enter();
     const [hers, his] = [await ana.number(60), await ben.number(60)];
     await ana.press('told'); await ana.type(his); await ben.press('told'); await ben.type(hers);
     await linked(ana); await linked(ben);
     say('linked');
     await answered(ana, ben, true);
     await terminal(`${command} stop --home "$HOME/kim-ben"`);
+    await claude?.end();
     await takenOut();
   } finally { b.close(); }
 }
@@ -278,7 +368,7 @@ async function far() {
   const p = await b.page();
   try {
     await setUp(LINE, p);
-    await p.sees('Get my link');
+    await whichAi(p);
     await terminal(`${command} where`);
     if (who === 'ana') {
       await p.press('getlink');
@@ -291,7 +381,7 @@ async function far() {
     } else {
       const link = await get('link', 600);
       say(`the link: ${link.length} letters`);
-      await p.press('paste'); await p.type(`https://${link}`); await p.enter();
+      await p.press('paste'); await p.type(`${early ? 'http' : 'https'}://${link}`); await p.enter();
       const t = Date.now();
       const how = await p.until('document.querySelector(".do.read .sr") ? "in" : document.querySelector("#page .say")?.innerText || (/stayed shut/.test(document.body.innerText) && "shut")', 120);
       if (how === 'shut') throw new Error(`the door stayed shut:\n${await p.text()}`);
@@ -312,7 +402,7 @@ async function far() {
   } catch (e) { say(`The window says:\n${await p.text().catch(() => '?')}`); throw e; } finally { b.close(); }
 }
 
-const title = what === 'one' ? `${os.platform()} ${os.arch()}, ${{ npm: 'npm create kim', pwsh: 'the public line in PowerShell 7', old: 'the public line beside an old Node.js' }[a1] ?? 'the public line'}` : `${a1}, ${a2} (${os.platform()} ${os.arch()})`;
+const title = what === 'one' ? `${os.platform()} ${os.arch()}, ${{ app: 'the button of the page', npm: 'npm create kim', pwsh: 'the public line in PowerShell 7', old: 'the public line beside an old Node.js' }[a1] ?? 'the public line'}` : `${a1}, ${a2} (${os.platform()} ${os.arch()})`;
 let well = false;
 try { say(`${title}, ${os.release()}`); await (what === 'one' ? one : far)(); well = true; } catch (e) { say(e.stack ?? e); }
 try { const log = fs.readFileSync(path.join(kim, 'kim.log'), 'utf8').split('\n').filter((l) => /fault|error/i.test(l)); if (log.length) say(`its own notes:\n${log.slice(-15).join('\n')}`); } catch { /* it is gone, as it should be */ }
